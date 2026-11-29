@@ -1,0 +1,14 @@
+# Core PyTorch, safetensors, and scientific stack
+torch>=2.4.0
+safetensors>=0.4.5
+numpy>=1.26.0
+scipy>=1.11.0
+
+# Tokenization, upstream model/dataset downloads, and parquet/dataset I/O
+transformers>=4.45.0
+huggingface-hub>=0.25.0
+datasets>=2.20.0
+pyarrow>=15.0.0
+
+# Optional: upstream ResCSA architecture implementation (install from source)
+# git+https://github.com/ShengenWu/phase-sensitive-kv.git

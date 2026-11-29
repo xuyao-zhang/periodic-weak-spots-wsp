@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mitigating Periodic Retrieval Weak Spots in Chunked KV Compression via Zero-Gradient Weight Editing</title>
+  <meta name="description" content="Academic project page for Mitigating Periodic Retrieval Weak Spots in Chunked KV Compression via Zero-Gradient Weight Editing (Preprint 2026) by Xuyao Zhang.">
+  <meta name="author" content="Xuyao Zhang">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-tint: #f1f5f9;
+      --ink-strong: #0f172a;
+      --ink: #1e293b;
+      --ink-muted: #475569;
+      --ink-faint: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #005a9c;
+      --accent-hover: #004477;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --indigo: #3730a3;
+      --emerald: #047857;
+      --emerald-bg: #ecfdf5;
+      --amber: #92400e;
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
+      --rose: #9f1239;
+      --code-bg: #0f172a;
+      --code-ink: #e2e8f0;
+      --code-muted: #94a3b8;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --radius-sm: 6px;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 10px 28px -14px rgba(15, 23, 42, 0.11);
+      --max-w: 1080px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      font-size: 15.75px;
+      line-height: 1.68;
+      color: var(--ink);
+      background: var(--bg);
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+
+    /* Clean Math Accent Diacritics */
+    .math-var {
+      font-family: var(--serif);
+      font-style: italic;
+    }
+
+    .over-tilde, .over-hat {
+      position: relative;
+      display: inline-block;
+      line-height: 1.1;
+    }
+
+    .over-tilde::after {
+      content: "~";
+      position: absolute;
+      left: 50%;
+      top: -0.52em;
+      transform: translateX(-50%);
+      font-size: 0.78em;
+      font-style: normal;
+      line-height: 1;
+    }
+
+    .over-hat::after {
+      content: "^";
+      position: absolute;
+      left: 50%;
+      top: -0.48em;
+      transform: translateX(-50%);
+      font-size: 0.75em;
+      font-style: normal;
+      line-height: 1;
+    }
+
+    /* Sticky Top Navigation */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0.65rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .nav-brand {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--ink-strong);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .nav-brand:hover {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.2rem 1.15rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      padding: 0.2rem 0;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* Container & Sections */
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    section {
+      padding: 3.3rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section.alt-band {
+      background: var(--bg-subtle);
+    }
+
+    section:last-of-type {
+      border-bottom: none;
+    }
+
+    /* Hero Header */
+    .hero {
+      padding: 3.2rem 0 2.9rem;
+      background:
+        radial-gradient(ellipse 80% 55% at 50% -10%, rgba(0, 90, 156, 0.075), transparent 70%),
+        linear-gradient(180deg, #fafcff 0%, #ffffff 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-inner {
+      text-align: center;
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.28rem 0.85rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 650;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 1.15rem;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: clamp(1.85rem, 3.1vw, 2.55rem);
+      font-weight: 700;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      color: var(--ink-strong);
+      max-width: 34ch;
+      margin: 0 auto 1.2rem;
+    }
+
+    .author-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      margin-bottom: 1.7rem;
+    }
+
+    .author-primary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem 0.75rem;
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--ink-strong);
+    }
+
+    .orcid-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.14rem 0.55rem;
+      border-radius: 999px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .orcid-link:hover {
+      background: #dcfce7;
+      color: #14532d;
+      text-decoration: none;
+    }
+
+    .orcid-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #a6ce39;
+      color: #ffffff;
+      font-family: var(--sans);
+      font-size: 0.62rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .author-meta {
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.25rem 0.65rem;
+    }
+
+    .author-meta a {
+      color: var(--ink-muted);
+      font-family: var(--mono);
+      font-size: 0.86rem;
+    }
+
+    .author-meta a:hover {
+      color: var(--accent);
+    }
+
+    .sep {
+      color: var(--border-strong);
+      user-select: none;
+    }
+
+    /* Action Buttons */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.65rem;
+      margin-bottom: 2.25rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.62rem 1.15rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.2;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--ink-strong);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--accent);
+      color: var(--accent);
+      text-decoration: none;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.15);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Key-Metric Highlight Strip */
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.85rem;
+      text-align: left;
+    }
+
+    .metric-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 0.95rem 1rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .metric-card.neutral-accent {
+      border-top-color: #334155;
+    }
+
+    .metric-card.emerald-accent {
+      border-top-color: var(--emerald);
+    }
+
+    .metric-card.indigo-accent {
+      border-top-color: var(--indigo);
+    }
+
+    .metric-value {
+      font-family: var(--sans);
+      font-size: 1.42rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      color: var(--ink-strong);
+      line-height: 1.15;
+      margin-bottom: 0.28rem;
+    }
+
+    .metric-label {
+      font-size: 0.8rem;
+      font-weight: 650;
+      color: var(--ink);
+      line-height: 1.3;
+      margin-bottom: 0.22rem;
+    }
+
+    .metric-sub {
+      font-size: 0.74rem;
+      color: var(--ink-faint);
+      line-height: 1.38;
+    }
+
+    /* Section Headers */
+    .section-eyebrow {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+
+    h2 {
+      font-family: var(--serif);
+      font-size: clamp(1.42rem, 2.2vw, 1.82rem);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      color: var(--ink-strong);
+      margin: 0 0 1.1rem;
+    }
+
+    h3 {
+      font-family: var(--sans);
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink-strong);
+      margin: 0 0 0.5rem;
+    }
+
+    p {
+      margin: 0 0 0.95rem;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.85em;
+      background: var(--bg-tint);
+      color: var(--ink-strong);
+      padding: 0.08em 0.34em;
+      border-radius: 4px;
+    }
+
+    /* Prose & Abstract Box */
+    .abstract-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.55rem;
+      margin-bottom: 1.85rem;
+    }
+
+    .abstract-card p {
+      font-size: 0.96rem;
+      color: var(--ink);
+    }
+
+    .takeaway-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin: 1.4rem 0 1.9rem;
+    }
+
+    .info-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .info-card .card-kicker {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+
+    .info-card p {
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      line-height: 1.58;
+    }
+
+    /* Figure Cards */
+    .figure-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.15rem 1.25rem 1.1rem;
+      box-shadow: var(--shadow-card);
+      margin: 1.65rem 0 1.9rem;
+    }
+
+    .figure-frame {
+      position: relative;
+      background: #ffffff;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      cursor: zoom-in;
+      text-align: center;
+    }
+
+    .figure-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    .figure-zoom-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.74rem;
+      color: var(--ink-faint);
+      float: right;
+      margin-left: 0.75rem;
+    }
+
+    figcaption {
+      margin-top: 0.9rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.87rem;
+      line-height: 1.6;
+      color: var(--ink-muted);
+    }
+
+    figcaption strong {
+      color: var(--ink-strong);
+    }
+
+    /* Data Tables (Booktabs Academic Style — Zero Desktop Clipping) */
+    .table-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.2rem 1.25rem 1.05rem;
+      box-shadow: var(--shadow-sm);
+      margin: 1.65rem 0;
+    }
+
+    .table-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink-strong);
+      margin-bottom: 0.28rem;
+    }
+
+    .table-subtitle {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      margin-bottom: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.795rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.compact-table {
+      font-size: 0.83rem;
+    }
+
+    thead th {
+      text-align: right;
+      font-weight: 650;
+      color: var(--ink-strong);
+      padding: 0.54rem 0.44rem;
+      border-top: 2px solid var(--ink-strong);
+      border-bottom: 1px solid var(--ink-strong);
+      background: var(--bg-subtle);
+      white-space: nowrap;
+    }
+
+    thead th:first-child,
+    thead th:nth-child(2) {
+      text-align: left;
+    }
+
+    table.compact-table thead th {
+      padding: 0.56rem 0.65rem;
+    }
+
+    table.compact-table thead th:nth-child(2) {
+      text-align: right;
+    }
+
+    tbody td {
+      text-align: right;
+      padding: 0.48rem 0.44rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    tbody td:first-child,
+    tbody td:nth-child(2) {
+      text-align: left;
+    }
+
+    table.compact-table tbody td {
+      padding: 0.52rem 0.65rem;
+    }
+
+    table.compact-table tbody td:nth-child(2) {
+      text-align: right;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 2px solid var(--ink-strong);
+    }
+
+    tbody tr.row-primary td {
+      background: var(--accent-soft);
+      font-weight: 650;
+      color: var(--ink-strong);
+    }
+
+    tbody tr.row-divider td {
+      border-top: 1.5px solid var(--border-strong);
+    }
+
+    tbody tr.row-ref td {
+      background: #fafafa;
+      color: var(--ink-muted);
+    }
+
+    .delta-pos {
+      color: var(--emerald);
+      font-weight: 600;
+    }
+
+    .delta-neg {
+      color: var(--rose);
+      font-weight: 600;
+    }
+
+    .delta-muted {
+      color: var(--ink-faint);
+      font-weight: 500;
+    }
+
+    .regime-pill {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 0.08rem 0.36rem;
+      border-radius: 4px;
+      background: var(--bg-tint);
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+    }
+
+    .row-primary .regime-pill {
+      background: #dbeafe;
+      color: var(--accent-hover);
+      border-color: var(--accent-border);
+    }
+
+    .table-footnote {
+      margin-top: 0.75rem;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: var(--ink-faint);
+    }
+
+    /* Method Operator Cards */
+    .operator-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.05rem;
+      margin: 1.4rem 0 1.8rem;
+    }
+
+    .operator-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.2rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .op-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .op-stage {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.16rem 0.52rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      white-space: nowrap;
+    }
+
+    .op-tensors {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--ink-faint);
+      white-space: nowrap;
+    }
+
+    .math-box {
+      font-family: var(--mono);
+      font-size: 0.785rem;
+      line-height: 1.7;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.68rem 0.75rem;
+      color: var(--ink-strong);
+      overflow-x: auto;
+    }
+
+    .operator-card p {
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      line-height: 1.58;
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius);
+      padding: 1.25rem 1.4rem;
+      border: 1px solid var(--border);
+      margin: 1.6rem 0;
+    }
+
+    .callout-info {
+      background: #f0f7ff;
+      border-color: var(--accent-border);
+      border-left: 4px solid var(--accent);
+    }
+
+    .callout-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      border-left: 4px solid #d97706;
+    }
+
+    .callout-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink-strong);
+      margin-bottom: 0.45rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .callout-amber .callout-title {
+      color: var(--amber);
+    }
+
+    .callout p, .callout li {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    .callout ul {
+      margin: 0.45rem 0 0;
+      padding-left: 1.2rem;
+    }
+
+    .callout li {
+      margin-bottom: 0.35rem;
+    }
+
+    .callout li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Two-column Evidence Cards */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.15rem;
+      margin: 1.35rem 0 1.8rem;
+    }
+
+    .finding-panel {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.35rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .finding-panel h3 {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .finding-badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 650;
+      padding: 0.14rem 0.52rem;
+      border-radius: 999px;
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      white-space: nowrap;
+    }
+
+    .finding-badge.slate {
+      background: var(--bg-tint);
+      color: var(--ink-muted);
+    }
+
+    .finding-panel p {
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      line-height: 1.62;
+      margin-bottom: 0.75rem;
+    }
+
+    .finding-panel p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Limitations List Grid */
+    .limits-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem 1.35rem;
+      margin-top: 0.85rem;
+    }
+
+    .limit-item {
+      font-size: 0.885rem;
+      line-height: 1.58;
+      color: var(--ink);
+      padding-left: 0.85rem;
+      border-left: 2px solid #f59e0b;
+    }
+
+    .limit-item strong {
+      color: var(--ink-strong);
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+
+    /* Code & BibTeX Cards */
+    .code-card {
+      background: var(--code-bg);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      box-shadow: var(--shadow-card);
+      margin: 1.45rem 0;
+    }
+
+    .code-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.72rem 1.15rem;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+    }
+
+    .code-card-title {
+      font-family: var(--mono);
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: var(--sans);
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: #334155;
+      border-color: #94a3b8;
+    }
+
+    .copy-btn.copied {
+      background: #065f46;
+      border-color: #10b981;
+      color: #ecfdf5;
+    }
+
+    pre {
+      margin: 0;
+      padding: 1.05rem 1.25rem;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.81rem;
+      line-height: 1.65;
+      color: var(--code-ink);
+    }
+
+    pre code {
+      background: none;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    .code-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 1.1rem;
+      padding: 0.68rem 1.25rem;
+      background: #131c31;
+      border-top: 1px solid #1e293b;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--code-muted);
+    }
+
+    .code-meta-strip strong {
+      color: #93c5fd;
+    }
+
+    /* Disclosures & Footer */
+    .disclosure-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.45rem;
+      margin-top: 1.45rem;
+    }
+
+    .disclosure-box h3 {
+      font-size: 0.98rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .disclosure-box p {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      line-height: 1.64;
+    }
+
+    footer {
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      padding: 2.4rem 0 2.9rem;
+      color: var(--ink-muted);
+      font-size: 0.84rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 2rem;
+    }
+
+    .footer-heading {
+      font-weight: 700;
+      color: var(--ink-strong);
+      font-size: 0.88rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .notice-list {
+      margin: 0;
+      padding-left: 1.15rem;
+      line-height: 1.62;
+    }
+
+    .notice-list li {
+      margin-bottom: 0.3rem;
+    }
+
+    .footer-bottom {
+      margin-top: 1.8rem;
+      padding-top: 1.15rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      color: var(--ink-faint);
+      font-size: 0.8rem;
+    }
+
+    /* Figure Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-panel {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: min(1320px, 96vw);
+      max-height: 92vh;
+      overflow: auto;
+      padding: 1rem 1.2rem 1.2rem;
+      position: relative;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .lightbox-close {
+      position: sticky;
+      top: 0;
+      float: right;
+      background: var(--ink-strong);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.32rem 0.7rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .lightbox-panel img {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin-top: 0.4rem;
+    }
+
+    .lightbox-caption {
+      margin-top: 0.75rem;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .metric-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .operator-grid,
+      .takeaway-grid {
+        grid-template-columns: 1fr;
+      }
+      .two-col,
+      .limits-grid,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.4rem;
+        padding: 0.6rem 1rem;
+      }
+      .nav-links {
+        gap: 0.35rem 0.85rem;
+      }
+      .container {
+        padding: 0 1rem;
+      }
+      .hero {
+        padding: 2.2rem 0 2rem;
+      }
+      section {
+        padding: 2.3rem 0;
+      }
+      .author-meta {
+        flex-direction: column;
+        gap: 0.18rem;
+      }
+      .sep {
+        display: none;
+      }
+      .metric-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .metric-strip .metric-card:last-child {
+        grid-column: span 2;
+      }
+      .action-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .btn {
+        justify-content: center;
+      }
+      .figure-zoom-hint {
+        display: none;
+      }
+    }
+
+    @media print {
+      .top-nav, .copy-btn, .figure-zoom-hint, .lightbox {
+        display: none !important;
+      }
+      section {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Navigation -->
+  <nav class="top-nav" aria-label="Primary navigation">
+    <div class="nav-inner">
+      <a class="nav-brand" href="#top">Periodic Weak Spots &middot; Zero-Gradient WSP</a>
+      <ul class="nav-links">
+        <li><a href="#findings">Findings</a></li>
+        <li><a href="#method">Method</a></li>
+        <li><a href="#transfer-safety">Transfer &amp; Safety</a></li>
+        <li><a href="#limitations">Limitations</a></li>
+        <li><a href="#verify">Verify</a></li>
+        <li><a href="#bibtex">BibTeX</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero Header -->
+  <header id="top" class="hero">
+    <div class="container hero-inner">
+      <div class="pill-tag"><span class="pill-dot" aria-hidden="true"></span>Preprint (2026)</div>
+      <h1>Mitigating Periodic Retrieval Weak Spots in Chunked KV Compression via Zero-Gradient Weight Editing</h1>
+
+      <div class="author-block">
+        <div class="author-primary">
+          <span>Xuyao Zhang</span>
+          <a class="orcid-link" href="https://orcid.org/0009-0005-9421-6199" target="_blank" rel="noopener noreferrer" aria-label="ORCID 0009-0005-9421-6199">
+            <span class="orcid-badge" aria-hidden="true">iD</span>
+            <span>0009-0005-9421-6199</span>
+          </a>
+        </div>
+        <div class="author-meta">
+          <span>Gaoping No. 4 Middle School</span>
+          <span class="sep" aria-hidden="true">&middot;</span>
+          <a href="mailto:xuyao.zhang@outlook.com">xuyao.zhang@outlook.com</a>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <a class="btn btn-primary" href="./Preprint_Named_Final.pdf" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          Read Preprint PDF
+        </a>
+        <a class="btn" href="https://github.com/xuyao-zhang/periodic-weak-spots-wsp" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.72-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05a9.35 9.35 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/></svg>
+          Code on GitHub
+        </a>
+        <a class="btn" href="https://huggingface.co/BeichenSi/periodic-weak-spots-wsp" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          Weight Patches (Hugging Face)
+        </a>
+        <a class="btn" href="https://doi.org/10.5281/zenodo.24652968" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          Zenodo Preprint DOI
+        </a>
+      </div>
+
+      <!-- Key-Metric Highlight Strip -->
+      <div class="metric-strip" role="list" aria-label="Verified headline metrics">
+        <div class="metric-card neutral-accent" role="listitem">
+          <div class="metric-value">552.47M</div>
+          <div class="metric-label">Unique Parameters</div>
+          <div class="metric-sub">ResCSA C0 (Qwen3-0.6B arch; 1.75B / 3.5B pretraining tokens)</div>
+        </div>
+        <div class="metric-card" role="listitem">
+          <div class="metric-value">9 / 479</div>
+          <div class="metric-label">Modified Tensors</div>
+          <div class="metric-sub">0 hooks &middot; 56/56 QK-norm bit-exact (&Delta; = 0.0)</div>
+        </div>
+        <div class="metric-card" role="listitem">
+          <div class="metric-value">+1.51 pp</div>
+          <div class="metric-label">Natural-Text Transfer</div>
+          <div class="metric-sub">+4.20 pp Ph7 &middot; narrows 56.5% / 70.0% of Clean&ndash;FullAttn gap</div>
+        </div>
+        <div class="metric-card emerald-accent" role="listitem">
+          <div class="metric-value">0 / 45</div>
+          <div class="metric-label">Downstream Alerts</div>
+          <div class="metric-sub">0 sig. drops across 5 public benchmarks &middot; +0.74% FW PPL</div>
+        </div>
+        <div class="metric-card indigo-accent" role="listitem">
+          <div class="metric-value">24.01 s</div>
+          <div class="metric-label">Locked GPU Rebuild</div>
+          <div class="metric-sub">34.76 s cold E2E (1.53 GiB VRAM) &middot; 1.51 h (88-cfg) discovery</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Section 1: Core Findings & Motivation -->
+    <section id="findings">
+      <div class="container">
+        <div class="section-eyebrow">Section 1 &middot; Overview &amp; Core Findings</div>
+        <h2>Periodic Weak Spots Persist Despite Readable Caches&mdash;and Follow Checkpoint-Specific Circuits</h2>
+
+        <div class="abstract-card">
+          <p>
+            <strong>TL;DR &amp; Abstract.</strong>
+            Chunked KV-cache compression reduces Transformer memory yet induces <em>periodic retrieval weak spots</em> at chunk stride <span class="math-var">W</span>.
+            On <code>ResCSA C0</code> (<strong>552.47M</strong> unique parameters on the Qwen3-0.6B architecture and tokenizer; <span class="math-var">W</span>&nbsp;=&nbsp;<span class="math-var">S</span>&nbsp;=&nbsp;8, local window <span class="math-var">T</span>&nbsp;=&nbsp;16; pretrained on 1.75B or 3.5B tokens), clean retrieval accuracy falls to <strong>3.00%</strong> at chunk-boundary phase <code>Ph7</code> on <code>holdout_pws_prefix</code> despite <strong>95.0%&ndash;100.0%</strong> target-slot linear probe readability (97.1%&ndash;100.0% pre-norm; per Belinkov 2022, readability at a known slot does not establish general unknown-address binding).
+            An automated general weight-editing solver (<code>C13</code>) passes <strong>10/10</strong> confirmatory gates on two dev-seen checkpoints (3.5B tokens, seed&nbsp;42 and 1.75B tokens, seed&nbsp;43) yet fails <strong>5/10</strong> (0/5 retrieval gates, Prefix &minus;3.75&nbsp;pp, ProtMin &minus;7.47&nbsp;pp) on strictly unseen <strong>1.75B tokens, seed&nbsp;42</strong>, revealing checkpoint-specific routing circuits.
+          </p>
+          <p>
+            Diagnosing 1.75B tokens, seed&nbsp;42, we construct a closed-form 9-tensor static weight edit&mdash;RoPE-band key rescaling, rank-2 <code>L17</code> common-mode attenuation (<span class="math-var">I</span>&nbsp;&minus;&nbsp;0.60&nbsp;<span class="math-var">U</span><sub>2</sub><span class="math-var">U</span><sub>2</sub><sup>&top;</sup>), and ridge-filtered <span class="math-var">W</span><sub>O</sub> balancing&mdash;instantiated from unlabeled FineWeb-Edu uncentered second moments (<code>fwCalOnly</code>, primary paper-writing display variant; presented side-by-side with originally frozen <code>withProt</code>, which formally passed 26/26 Phase&nbsp;4 <code>holdout_v3</code> criteria).
+            &ldquo;Zero-gradient&rdquo; refers strictly to executing the locked static edit without backpropagation (<strong>24.01&nbsp;s</strong> GPU rebuild), whereas prior diagnosis and prescription discovery used labeled FIT/DEV retrieval feedback (<strong>1.51&nbsp;h</strong> GPU, 88 DEV configs).
+          </p>
+        </div>
+
+        <div class="takeaway-grid">
+          <div class="info-card">
+            <div class="card-kicker">1 &middot; Read-Path Bottlenecks</div>
+            <h3>Readable KV, Starved Readout</h3>
+            <p>
+              Across dedicated compressed layers, keys and values remain 95.0%&ndash;100.0% linearly readable (including <code>Ph7</code> shifted locally into chunk <span class="math-var">j</span><sub>*</sub>+1), while causal tests isolate QK starvation, RoPE Band-0 drag, a rank-2 <code>L17</code> common-mode floor, and five interfering saboteur heads.
+            </p>
+          </div>
+          <div class="info-card">
+            <div class="card-kicker">2 &middot; Checkpoint Specificity</div>
+            <h3>General C13 Fails 5/10 Unseen</h3>
+            <p>
+              Fixed automated <code>PhaseWSP v1.1.1 (C13)</code> passes 10/10 confirmatory gates on dev-seen 3.5B&nbsp;s42 (+14.53&nbsp;pp) and 1.75B&nbsp;s43 (+10.27&nbsp;pp), but passes 0/5 retrieval gates (5/10 gates overall) on unseen 1.75B tokens, seed&nbsp;42, motivating checkpoint-specific 9-tensor editing.
+            </p>
+          </div>
+          <div class="info-card">
+            <div class="card-kicker">3 &middot; Divergent Transfer Trade-Off</div>
+            <h3>Natural Text vs. Synthetic Lists</h3>
+            <p>
+              List-supervised LoRA dominates synthetic <code>holdout_v3</code> (smaller phase gaps 0.00&ndash;28.80&nbsp;pp on 5/5 suites), whereas <code>fwCalOnly</code> leads compressed models on natural-text <code>FW-Repeat</code> (+1.51&nbsp;pp, <code>Ph7</code> +4.20&nbsp;pp) and beats post-hoc matched-corpus 9-tensor SFT (+1.78&nbsp;pp).
+            </p>
+          </div>
+        </div>
+
+        <!-- Figure 1 -->
+        <figure class="figure-card">
+          <div class="figure-frame" data-lightbox-src="./assets/fig1_hero_main.png" data-lightbox-caption="Figure 1: Periodic weak spots and zero-gradient editing on ResCSA C0 (1.75B tokens, seed 42; 552.47M unique params).">
+            <img src="./assets/fig1_hero_main.png" alt="Figure 1 showing periodic weak spots across phases 0 to 7 on holdout_pws_prefix, all 5 holdout_v3 suites, and natural-text FW Natural Repeat accuracy overall and at boundary phase 7." loading="eager">
+          </div>
+          <figcaption>
+            <span class="figure-zoom-hint">Click figure to enlarge</span>
+            <strong>Figure 1. Periodic weak spots and zero-gradient 9-tensor editing on <code>ResCSA C0</code> (1.75B tokens, seed&nbsp;42; 552.47M unique params).</strong>
+            <strong>(a)</strong> Top: phase-resolved <code>holdout_pws_prefix</code> curves showing <code>Clean C0</code> collapsing to 3.00% at boundary <code>Ph7</code> and <code>fwCalOnly</code> lifting weak phases {1, 2, 7}. Bottom: all-5 <code>holdout_v3</code> summary&mdash;<code>fwCalOnly</code> lifts worst-phase accuracy on 5/5 suites (+6.07 to +20.00&nbsp;pp), narrows range on 3/5, and widens range on <code>InSeq</code> and <code>OOD-L650</code>, while list-supervised <code>NIAH-LoRA</code> flattens all 5/5 suites.
+            <strong>(b)</strong> Post-freeze <code>xtask_fw_natural_repeat</code> (94&ndash;389 tokens): <code>fwCalOnly</code> gains +1.51&nbsp;pp overall (+4.20&nbsp;pp <code>Ph7</code>) over <code>Clean</code> and leads post-hoc matched-corpus <code>FW-CE SFT</code> by +1.78&nbsp;pp (+4.70&nbsp;pp <code>Ph7</code>), narrowing 56.5% / 70.0% of the observed <code>Clean&ndash;FullAttn</code> gap.
+          </figcaption>
+        </figure>
+
+        <!-- Compact Core Summary Table (All 10 Columns Fit Desktop Cleanly) -->
+        <div class="table-card">
+          <div class="table-title">Core Comparison on <code>ResCSA C0</code> (1.75B tokens, seed&nbsp;42; 552.47M Unique Params)</div>
+          <div class="table-subtitle">
+            Full-vocabulary accuracy (%, paired &Delta;&nbsp;pp vs. <code>C0 Clean</code>) across in-family synthetic <code>holdout_v3</code>, post-freeze out-of-family <code>xtask_v1</code>, and token-weighted <code>fw_holdout_v3</code> Full PPL (128 docs, 262,016 tokens).
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Model (1.75B tok, s42)</th>
+                  <th>Regime</th>
+                  <th>Prefix (%)</th>
+                  <th>OOD-L650 (%)</th>
+                  <th>FW-Rep (%)</th>
+                  <th>Ph7 (%)</th>
+                  <th>Gold NLL</th>
+                  <th>Prose (%)</th>
+                  <th>Code (%)</th>
+                  <th>FW &Delta;PPL</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>C0 Clean</strong></td>
+                  <td><span class="regime-pill">Base</span></td>
+                  <td>37.12</td>
+                  <td>47.76</td>
+                  <td>82.49</td>
+                  <td>79.60</td>
+                  <td>0.8356</td>
+                  <td>7.06</td>
+                  <td>1.38</td>
+                  <td>15.72</td>
+                </tr>
+                <tr class="row-primary">
+                  <td><code>fwCalOnly</code> (primary)</td>
+                  <td><span class="regime-pill">0-grad / FW</span></td>
+                  <td>47.79 <span class="delta-pos">(+10.67)</span></td>
+                  <td>57.65 <span class="delta-pos">(+9.89)</span></td>
+                  <td>84.00 <span class="delta-pos">(+1.51)</span></td>
+                  <td>83.80 <span class="delta-pos">(+4.20)</span></td>
+                  <td>0.7582</td>
+                  <td>10.06 <span class="delta-pos">(+3.00)</span></td>
+                  <td>3.16 <span class="delta-pos">(+1.79)</span></td>
+                  <td>+0.74%</td>
+                </tr>
+                <tr>
+                  <td><code>withProt</code> (26/26 pass*)</td>
+                  <td><span class="regime-pill">0-grad / +Prot</span></td>
+                  <td>48.68 <span class="delta-pos">(+11.55)</span></td>
+                  <td>57.15 <span class="delta-pos">(+9.39)</span></td>
+                  <td>84.00 <span class="delta-pos">(+1.51)</span></td>
+                  <td>83.80 <span class="delta-pos">(+4.20)</span></td>
+                  <td>0.7586</td>
+                  <td>9.88 <span class="delta-pos">(+2.81)</span></td>
+                  <td>3.21 <span class="delta-pos">(+1.84)</span></td>
+                  <td>+0.74%</td>
+                </tr>
+                <tr>
+                  <td><code>C13</code> (v1.1.1 general)</td>
+                  <td><span class="regime-pill">0-grad / Gen.</span></td>
+                  <td>33.88 <span class="delta-neg">(&minus;3.24)</span></td>
+                  <td>44.24 <span class="delta-neg">(&minus;3.53)</span></td>
+                  <td>82.59 <span class="delta-muted">(+0.10)</span></td>
+                  <td>80.50</td>
+                  <td>0.8276</td>
+                  <td>7.46 <span class="delta-muted">(+0.40)</span></td>
+                  <td>1.40 <span class="delta-muted">(+0.02)</span></td>
+                  <td>+0.14%</td>
+                </tr>
+                <tr class="row-divider">
+                  <td>LoRA <code>r8-read</code> (Best)</td>
+                  <td><span class="regime-pill">Grad / NIAH</span></td>
+                  <td>100.00 <span class="delta-pos">(+62.88)</span></td>
+                  <td>92.31 <span class="delta-pos">(+44.55)</span></td>
+                  <td>82.61 <span class="delta-muted">(+0.13)</span></td>
+                  <td>80.20</td>
+                  <td>0.8231</td>
+                  <td>7.91 <span class="delta-muted">(+0.85)</span></td>
+                  <td>3.60 <span class="delta-pos">(+2.23)</span></td>
+                  <td>+0.16%</td>
+                </tr>
+                <tr>
+                  <td>LoRA <code>r8-attn</code></td>
+                  <td><span class="regime-pill">Grad / NIAH</span></td>
+                  <td>100.00 <span class="delta-pos">(+62.88)</span></td>
+                  <td>93.18 <span class="delta-pos">(+45.41)</span></td>
+                  <td>82.63 <span class="delta-muted">(+0.14)</span></td>
+                  <td>79.80</td>
+                  <td>0.8217</td>
+                  <td>8.50 <span class="delta-muted">(+1.44)</span></td>
+                  <td>5.09 <span class="delta-pos">(+3.71)</span></td>
+                  <td>+0.17%</td>
+                </tr>
+                <tr>
+                  <td>SFT-9 <code>bespoke</code></td>
+                  <td><span class="regime-pill">Grad / NIAH</span></td>
+                  <td>99.71 <span class="delta-pos">(+62.59)</span></td>
+                  <td>78.76 <span class="delta-pos">(+31.00)</span></td>
+                  <td>82.66 <span class="delta-muted">(+0.18)</span></td>
+                  <td>80.00</td>
+                  <td>0.8220</td>
+                  <td>8.41 <span class="delta-muted">(+1.35)</span></td>
+                  <td>2.46 <span class="delta-muted">(+1.09)</span></td>
+                  <td>+0.05%</td>
+                </tr>
+                <tr class="row-divider">
+                  <td><code>sft_same9_fwcal_ce</code>&dagger;</td>
+                  <td><span class="regime-pill">Grad / FW</span></td>
+                  <td>&mdash;</td>
+                  <td>&mdash;</td>
+                  <td>82.23 <span class="delta-neg">(&minus;0.26)</span></td>
+                  <td>79.10</td>
+                  <td>0.8400</td>
+                  <td>&mdash;</td>
+                  <td>&mdash;</td>
+                  <td>&minus;0.01%</td>
+                </tr>
+                <tr class="row-ref row-divider">
+                  <td>FullAttn (Ref., 544.67M)</td>
+                  <td><span class="regime-pill">No comp.</span></td>
+                  <td>64.26</td>
+                  <td>56.25</td>
+                  <td>85.16</td>
+                  <td>85.60</td>
+                  <td>0.7020</td>
+                  <td>3.39</td>
+                  <td>14.24</td>
+                  <td>15.58</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-footnote">
+            *<code>withProt</code> is the originally frozen artifact formally passing 26/26 Phase&nbsp;4 <code>holdout_v3</code> criteria; selecting <code>fwCalOnly</code> as primary display variant was a paper-writing decision (not pre-registered).
+            &dagger;<code>sft_same9_fwcal_ce</code> is a post-hoc matched-corpus control (same base checkpoint, exact 9 tensor names, 128 <code>fw_cal</code> document source; &ldquo;&mdash;&rdquo; = not evaluated on untested suites); <code>fwCalOnly</code> leads it by +1.78&nbsp;pp [+1.36, +2.21] overall, +4.70&nbsp;pp [+3.40, +6.00] on <code>Ph7</code>, and &minus;0.0818 Gold NLL (<code>fwCalOnly</code> vs. Clean NLL: &minus;0.0774; <code>sft_same9_fwcal_ce</code> vs. Clean: +0.0045).
+            All four list-supervised LoRAs have <code>FW-Repeat</code> overall 95% CIs crossing zero (+0.13 to +0.19&nbsp;pp).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Mechanistic Diagnosis & Method -->
+    <section id="method" class="alt-band">
+      <div class="container">
+        <div class="section-eyebrow">Section 2 &middot; Mechanistic Diagnosis &amp; Closed-Form Editing</div>
+        <h2>Three Closed-Form Operators Across 9 Attention Tensors</h2>
+
+        <p>
+          Causal diagnosis on <code>ResCSA C0</code> (1.75B tokens, seed&nbsp;42) links weak phases {1, 2, 7} (layers <code>L13</code>, <code>L21</code>, <code>L17</code>) to three read-path bottlenecks:
+          <strong>(i)</strong> boundary QK starvation at <code>L17</code>, where the FineWeb-Edu pre-<code>k_norm</code> second moment puts 41.44% trace in top-1 and 45.08% in top-2 (vs. 25.24% at <code>L13</code> and 30.65% at <code>L21</code>);
+          <strong>(ii)</strong> split-half RoPE aliasing, where high-frequency Band&nbsp;0 adds negative margin drag while Bands&nbsp;2&ndash;3 carry positive QK separation; and
+          <strong>(iii)</strong> carrier-vs-saboteur head interference, where naive 2&times;&nbsp;<span class="math-var">W</span><sub>O</sub> scaling harms protected phases (ProtMin &minus;4.6 to &minus;13.5&nbsp;pp) by amplifying five saboteur heads (<code>L13 H3/H12</code>, <code>L21 H5/H7</code>, <code>L17 H5</code>).
+        </p>
+
+        <p>
+          Every calibration matrix is an <strong>uncentered</strong> <code>float64</code> second moment <span class="math-var">&Sigma;</span>&nbsp;=&nbsp;(1/<span class="math-var">N</span>)&sum;<span class="math-var">x<sub>n</sub>x<sub>n</sub></span><sup>&top;</sup> collected under <code>torch.inference_mode()</code> on FineWeb-Edu (128&nbsp;&times;&nbsp;2048 tokens), trace-normalized as <span class="over-tilde">&Sigma;</span>&nbsp;=&nbsp;&Sigma;&nbsp;/&nbsp;max(tr(&Sigma;)/<span class="math-var">d</span>, 10<sup>&minus;8</sup>). All edits apply statically to <strong>9 / 479</strong> existing <code>self_attn.*</code> tensors in <code>float64</code> before casting to <code>bf16</code>, leaving 470 tensors and all 56/56 <code>q_norm</code>/<code>k_norm</code> weights strictly bit-exact (max|&Delta;|&nbsp;=&nbsp;0.0) with zero runtime hooks.
+        </p>
+
+        <!-- 3 Closed-Form Operator Cards -->
+        <div class="operator-grid">
+          <div class="operator-card">
+            <div class="op-header">
+              <span class="op-stage">Stage A &middot; Op 1</span>
+              <span class="op-tensors">2 tensors (L17)</span>
+            </div>
+            <h3>Rank-2 <code>L17</code> Common-Mode Attenuation</h3>
+            <div class="math-box">
+              P = I<sub>128</sub> &minus; 0.60 U<sub>2</sub>U<sub>2</sub><sup>&top;</sup><br>
+              W'<sub>c_k</sub><sup>(17)</sup> = bf16(D<sub>c_k</sub><sup>(17)</sup> P W<sub>c_k</sub><sup>(17)</sup>)<br>
+              W'<sub>Q,h</sub><sup>(17)</sup> = bf16(P W<sub>Q,h</sub><sup>(17)</sup>), h&isin;{0,1,2,4,14}
+            </div>
+            <p>
+              From Pass-1 <code>fw_cal</code> pre-<code>k_norm</code> <code>L17</code> compressed keys (128 docs, 32,768 chunks), top-2 orthonormal eigenvectors <span class="math-var">U</span><sub>2</sub> define <span class="math-var">P</span>, scaling span(<span class="math-var">U</span><sub>2</sub>) by 0.40&mdash;retaining <strong>40% amplitude (16% squared norm)</strong>&mdash;and acting as identity on span(<span class="math-var">U</span><sub>2</sub>)<sup>&perp;</sup>. Composed non-commutatively (<span class="math-var">D</span><sub>c_k</sub><span class="math-var">P</span>&nbsp;&ne;&nbsp;<span class="math-var">P</span><span class="math-var">D</span><sub>c_k</sub>) with <span class="math-var">D</span><sub>c_k</sub><sup>(17)</sup>&nbsp;=&nbsp;<span class="math-var">D</span>(0.20, 0.40, 1.0, 1.0); 11 other <code>L17</code> heads stay untouched.
+            </p>
+          </div>
+
+          <div class="operator-card">
+            <div class="op-header">
+              <span class="op-stage">Stage B1 &middot; Op 2</span>
+              <span class="op-tensors">2 tensors (L13, L21)</span>
+            </div>
+            <h3>RoPE-Band Compressed-Key Rescaling</h3>
+            <div class="math-box">
+              D<sub>band</sub> = D(0.10, 0.25, 1.5, 1.5)<br>
+              F<sub>h</sub><sup>(&ell;)</sup> = (I<sub>1024</sub> + 2.0 <span class="over-tilde">&Sigma;</span><sub>h,fw</sub><sup>(&ell;)</sup>)<sup>&minus;1</sup><br>
+              W'<sub>c_k</sub><sup>(&ell;)</sup> = bf16(W<sub>c_k</sub><sup>(&ell;)</sup> + (D<sub>band</sub>&minus;I) W<sub>c_k</sub><sup>(&ell;)</sup> F<sub>h</sub><sup>(&ell;)</sup>)
+            </div>
+            <p>
+              For &ell;&nbsp;&isin;&nbsp;{13, 21}, split-half RoPE pairs (<span class="math-var">p</span>, <span class="math-var">p</span>+64) form four 16-pair frequency bands. High-frequency drag (Bands 0&ndash;1) is damped while low-frequency margin (Bands 2&ndash;3) is boosted through the Pass-1 FineWeb-Edu pre-attention ridge filter <span class="math-var">F</span><sub>h</sub><sup>(&ell;)</sup>. Edits compressed <code>c_k</code> exclusively, never local <code>k_proj</code>.
+            </p>
+          </div>
+
+          <div class="operator-card">
+            <div class="op-header">
+              <span class="op-stage">Stage B2 &middot; Op 3</span>
+              <span class="op-tensors">5 tensors (o_proj)</span>
+            </div>
+            <h3>Ridge-Filtered <span class="math-var">W</span><sub>O</sub> Balancing</h3>
+            <div class="math-box">
+              F<sub>O,h</sub><sup>(&ell;)</sup> = (I<sub>128</sub> + &lambda;<sub>fw</sub><span class="over-tilde">&Sigma;</span><sub>z,fw,h</sub><sup>(&ell;)</sup><br>
+              &nbsp;&nbsp;+ &lambda;<sub>prot</sub><span class="over-tilde">&Sigma;</span><sub>z,prot,h</sub><sup>(&ell;)</sup>)<sup>&minus;1</sup><br>
+              W'<sub>O,h</sub><sup>(&ell;)</sup> = bf16(W<sub>O,h</sub><sup>(&ell;)</sup> + &alpha;<sub>h</sub> W<sub>O,h</sub><sup>(&ell;)</sup> F<sub>O,h</sub><sup>(&ell;)</sup>)
+            </div>
+            <p>
+              Applied across <code>L17</code>, <code>L13</code>, <code>L21</code>, <code>L24</code>, <code>L20</code> <code>o_proj</code> with positive gains &alpha;<sub>h</sub>&nbsp;&gt;&nbsp;0 on carriers and negative damping on the 5 saboteurs. <code>L17</code> uses sequential Pass-2 post-QK covariances on the first 64 FineWeb-Edu docs (131,072 tokens); other layers use Pass-1 128-doc moments. Primary <code>fwCalOnly</code> sets &lambda;<sub>prot</sub>&nbsp;=&nbsp;0 everywhere; <code>withProt</code> adds carrier-only &lambda;<sub>prot</sub>&nbsp;&isin;&nbsp;{0.2, 0.3, 0.5}.
+            </p>
+          </div>
+        </div>
+
+        <!-- Figure 2 -->
+        <figure class="figure-card">
+          <div class="figure-frame" data-lightbox-src="./assets/fig2_mechanistic.png" data-lightbox-caption="Figure 2: Mechanistic diagnosis on ResCSA C0 (1.75B tokens, seed 42).">
+            <img src="./assets/fig2_mechanistic.png" alt="Figure 2 showing four mechanistic panels: probe survival versus retrieval, read-path causal recovery with KV untouched, carrier versus saboteur head direct logit attribution, and L17 key spectrum before and after rank-2 attenuation P." loading="eager">
+          </div>
+          <figcaption>
+            <span class="figure-zoom-hint">Click figure to enlarge</span>
+            <strong>Figure 2. Mechanistic diagnosis on <code>ResCSA C0</code>.</strong>
+            <strong>(a)</strong> Disjoint linear probes (1.75B tokens, seed&nbsp;42) read compressed <span class="over-hat math-var">v</span>/<span class="over-hat math-var">k</span> at 95.0%&ndash;100.0% (97.1%&ndash;100.0% pre-norm; <code>Ph7</code> at <span class="math-var">j</span><sub>*</sub>+1) despite collapsed retrieval.
+            <strong>(b)</strong> Read-path interventions with KV caches untouched: forcing <span class="math-var">j</span><sub>*</sub>+1 routing lifts <code>Ph7</code> (4.0% &rarr; 25.0% at <code>L17</code>, 43.1% 3-layer), whereas naive 2&times;&nbsp;<span class="math-var">W</span><sub>O</sub> scaling harms protected phases (ProtMin &minus;4.6 to &minus;13.5&nbsp;pp).
+            <strong>(c)</strong> Head direct logit attribution isolates five saboteur heads (<code>L13 H3/H12</code>, <code>L21 H5/H7</code>, <code>L17 H5</code>) alongside on-phase carriers.
+            <strong>(d)</strong> <code>L17</code> FineWeb-Edu pre-<code>k_norm</code> spectrum (top-2 45.08% vs. 25.24% <code>L13</code> / 30.65% <code>L21</code>) drops to 11.61% after <span class="math-var">P</span>&nbsp;=&nbsp;<span class="math-var">I</span>&nbsp;&minus;&nbsp;0.60&nbsp;<span class="math-var">U</span><sub>2</sub><span class="math-var">U</span><sub>2</sub><sup>&top;</sup> (40% amplitude / 16% squared norm on <span class="math-var">U</span><sub>2</sub>).
+          </figcaption>
+        </figure>
+
+        <!-- Explicit Cost & Zero-Gradient Scope Callout -->
+        <div class="callout callout-info">
+          <div class="callout-title">Two-Axis Compute Accounting &amp; &ldquo;Zero-Gradient&rdquo; Scope Disclosure</div>
+          <p>
+            <strong>Zero-gradient scope:</strong> Throughout this work, &ldquo;zero-gradient&rdquo; refers strictly to executing the locked static 9-tensor prescription without backpropagation, optimizer states, or runtime hooks. Prior mechanistic diagnosis and structural prescription discovery on 1.75B tokens, seed&nbsp;42 used labeled FIT/DEV retrieval feedback via a multi-role AI-assisted workflow.
+          </p>
+          <ul>
+            <li><strong>Axis (b) &mdash; Locked Single-Run Rebuild (RTX 5080):</strong> <code>fwCalOnly</code> rebuilds in <strong>24.01&nbsp;s</strong> GPU solve time (<strong>34.76&nbsp;s</strong> cold-start end-to-end excluding probe verification; <strong>1.53&nbsp;GiB</strong> peak <code>torch.cuda.max_memory_allocated()</code> vs. 4.49&nbsp;GiB alloc. / 4.81&nbsp;GiB res. for <code>sft_same9_fwcal_ce</code> and 4.69&nbsp;GiB alloc. for <code>lora_r8_read</code>).</li>
+            <li><strong>Axis (a) &mdash; Prior Structural Discovery Cost:</strong> The locked recipe inherits <strong>1.51&nbsp;h</strong> of GPU discovery across <strong>88 DEV configurations</strong> (plus unpriced cloud AI assistance), compared alongside 1.56&nbsp;h for all four LoRA grids combined and 148.8&nbsp;s for the post-hoc CE grid. Axis&nbsp;(b) rebuild speedups must never be extrapolated to Axis&nbsp;(a) discovery cost.</li>
+            <li><strong>Inference Parity:</strong> Merged LoRA/SFT baselines also execute with 0 runtime hooks; without wall-clock latency benchmarks, we report strictly architectural and theoretical forward-FLOPs parity.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Cross-Task Transfer, Counterfactual Evidence & Downstream Safety -->
+    <section id="transfer-safety">
+      <div class="container">
+        <div class="section-eyebrow">Section 3 &middot; Empirical Evaluation &amp; Safety</div>
+        <h2>Natural-Text Transfer, Counterfactual Evidence Dependence &amp; Downstream Safety</h2>
+
+        <div class="two-col">
+          <div class="finding-panel">
+            <h3>
+              <span>Natural-Text Repeat Transfer</span>
+              <span class="finding-badge">+1.51 pp / Ph7 +4.20 pp</span>
+            </h3>
+            <p>
+              On post-freeze <code>xtask_fw_natural_repeat</code> (<span class="math-var">N</span>&nbsp;=&nbsp;8,000, 1,000 clusters, filtered FineWeb-Edu passages of 94&ndash;389 tokens, mean 180.7, open-vocab, &Delta;<sub>KV</sub>&nbsp;=&nbsp;1), <code>fwCalOnly</code> reaches <strong>84.00%</strong> vs. <code>Clean</code> 82.49% (<strong>+1.51&nbsp;pp [+1.11, +1.91]</strong>; <code>Ph7</code> 83.80% vs. 79.60%, <strong>+4.20&nbsp;pp [+2.90, +5.50]</strong>; Gold NLL &minus;0.0774), narrowing 56.5% overall (70.0% <code>Ph7</code>) of the observed <code>Clean&ndash;FullAttn</code> gap. Side-by-side <code>withProt</code> matches (84.00%, <code>Ph7</code> +4.20&nbsp;pp).
+            </p>
+            <p>
+              List-supervised LoRA/SFT achieve smaller transfer gains (not zero): all 4 LoRA overall 95% CIs cross zero (+0.13 to +0.19&nbsp;pp), <code>sft_bespoke_9tensor</code> yields +0.18&nbsp;pp [+0.01, +0.34], and single-draw <code>sft_random_9tensor</code> (<code>seed=20270601</code>) yields +0.13&nbsp;pp [&minus;0.05, +0.31]. Post-hoc matched-corpus <code>sft_same9_fwcal_ce</code> scores 82.23% (&minus;0.26&nbsp;pp [&minus;0.41, &minus;0.12]; <code>Ph7</code> 79.10%), leaving <code>fwCalOnly</code> ahead by <strong>+1.78&nbsp;pp [+1.36, +2.21]</strong> (<code>Ph7</code> +4.70&nbsp;pp [+3.40, +6.00]). On <code>Prose</code> (&Delta;<sub>KV</sub>&nbsp;=&nbsp;4), <code>fwCalOnly</code> leads compressed models (+3.00&nbsp;pp); on <code>Code</code> (&Delta;<sub>KV</sub>&nbsp;=&nbsp;3), list LoRA leads (<code>lora_r8_attn</code> +3.71&nbsp;pp vs. <code>fwCalOnly</code> +1.79&nbsp;pp).
+            </p>
+          </div>
+
+          <div class="finding-panel">
+            <h3>
+              <span>Synthetic <code>holdout_v3</code> Trade-Offs</span>
+              <span class="finding-badge slate">5/5 Worst-Ph &uarr; &middot; 3/5 Narrow</span>
+            </h3>
+            <p>
+              Across all five post-freeze <code>holdout_v3</code> suites (zero overlap with 211,200 historical prompts), <code>fwCalOnly</code> lifts worst-phase accuracy by <strong>+6.07 to +20.00&nbsp;pp</strong> (<code>withProt</code>: +6.23 to +20.50&nbsp;pp) and suite-mean accuracy by <strong>+6.43 to +12.99&nbsp;pp</strong> (<code>withProt</code>: +6.97 to +13.96&nbsp;pp).
+            </p>
+            <p>
+              However, periodicity is mitigated rather than eliminated: both bespoke variants narrow full best-to-worst phase range on 3/5 suites (<code>Prefix</code>, <code>Local-Long</code>, <code>OOD-L300</code>) while <strong>widening</strong> range on 2/5 (<code>InSeq</code>: 23.47 &rarr; 33.27 / 34.17&nbsp;pp; <code>OOD-L650</code>: 57.10 &rarr; 61.30 / 61.70&nbsp;pp). Transparently, all four list-supervised LoRAs attain smaller phase gaps than <code>fwCalOnly</code> across all 5/5 suites (0.00&ndash;28.80&nbsp;pp, mean 91.53%&ndash;100.00%; <code>lora_r8_read</code>: 0.00&ndash;21.00&nbsp;pp, mean 92.31%&ndash;100.00%), whereas <code>sft_bespoke_9tensor</code> (78.76%&ndash;99.71% mean) is smaller on 3/5, tied on <code>OOD-L300</code> (51.50&nbsp;pp), and slightly wider on <code>OOD-L650</code> (61.90&nbsp;pp).
+            </p>
+          </div>
+        </div>
+
+        <!-- Figure 3 -->
+        <figure class="figure-card">
+          <div class="figure-frame" data-lightbox-src="./assets/fig3_xtask_ppl.png" data-lightbox-caption="Figure 3: Cross-task transfer on xtask_v1 and token-weighted FineWeb-Edu PPL trade-off on 1.75B tokens, seed 42.">
+            <img src="./assets/fig3_xtask_ppl.png" alt="Figure 3 panel (a) showing paired accuracy deltas across FW Natural Repeat, Prose Narrative Recall, and Code Config Binding, and panel (b) showing token-weighted FineWeb-Edu Full and Suffix perplexity shifts." loading="eager">
+          </div>
+          <figcaption>
+            <span class="figure-zoom-hint">Click figure to enlarge</span>
+            <strong>Figure 3. Cross-task natural-text transfer (<code>xtask_v1</code>) and FineWeb-Edu perplexity trade-off on 1.75B tokens, seed&nbsp;42.</strong>
+            <strong>(a)</strong> Paired accuracy gains (&Delta;&nbsp;pp vs. <code>Clean</code>, pointwise 95% cluster-bootstrap CIs; because <code>xtask_v1</code> jointly varies retrieval distance &Delta;<sub>KV</sub>&nbsp;&isin;&nbsp;{1, 3, 4}, length, and answer space, shifts are not attributed solely to text format). Post-hoc <code>FW-CE SFT</code> is marked <em>Not eval.</em> on untested suites.
+            <strong>(b)</strong> Token-weighted <code>fw_holdout_v3</code> PPL (128 docs, 262,016 Full / 65,408 Suffix tokens): <code>fwCalOnly</code> and <code>withProt</code> incur +0.74% Full PPL (Suffix +0.74% / +0.75%) while retaining 99.18% / 99.71% (<code>fwCalOnly</code>) and 99.14% / 99.63% (<code>withProt</code>) remote-context gain, vs. &minus;0.01% for <code>FW-CE SFT</code>.
+          </figcaption>
+        </figure>
+
+        <!-- Task C + Task B Panels -->
+        <div class="two-col">
+          <div class="finding-panel">
+            <h3>
+              <span>Task C: Counterfactual Evidence Dependence</span>
+              <span class="finding-badge">DiD +2.05 pp / Ph7 +4.50 pp</span>
+            </h3>
+            <p>
+              Replacing the prior repeated bigram (<span class="math-var">A</span>, <span class="math-var">B</span>) in <code>xtask_fw_natural_repeat</code> with a four-way-distinct donor bigram (<span class="math-var">A'</span>, <span class="math-var">B'</span>) (621 donors, 8,000/8,000 checks) measures Prior-Evidence Effect PE<sub>acc</sub>&nbsp;=&nbsp;Acc<sub>intact</sub>&nbsp;&minus;&nbsp;Acc<sub>CF</sub> and synchronized Difference-in-Differences DiD&nbsp;=&nbsp;PE(<span class="math-var">M</span>)&nbsp;&minus;&nbsp;PE(Clean).
+            </p>
+            <p>
+              <code>fwCalOnly</code> lifts PE<sub>acc</sub> from 28.18&nbsp;pp (<code>Clean</code>) to 30.22&nbsp;pp, yielding <strong>DiD<sub>acc</sub> = +2.05&nbsp;pp [+1.55, +2.56]</strong> (<code>Ph7</code> +4.50&nbsp;pp [+3.00, +6.00]; DiD<sub>NLL</sub>&nbsp;=&nbsp;+0.103, <code>Ph7</code> +0.249), confirming stronger reliance on intact prior context rather than surface continuation shortcuts.
+              <strong>Non-equivalence caveat:</strong> wide CIs vs. <code>FullAttn</code> (<code>fwCalOnly</code>&nbsp;&minus;&nbsp;<code>FullAttn</code>&nbsp;=&nbsp;&minus;0.49&nbsp;pp [&minus;2.34, +1.41]) preclude claiming equivalence to <code>FullAttn</code>, and bigram replacement tests intervention sensitivity without isolating single-layer compressed KV pathways.
+            </p>
+          </div>
+
+          <div class="finding-panel">
+            <h3>
+              <span>Task B: Downstream Capability Shifts &amp; Alerts</span>
+              <span class="finding-badge">0 / 45 Pre-Reg. Alerts</span>
+            </h3>
+            <p>
+              <strong>Public Downstream Capability Shifts and Pre-Registered Degradation Alerts.</strong>
+              Across five zero-shot public benchmarks (LAMBADA-OpenAI, HellaSwag, PIQA, ARC-Easy, SciQ) and five modified 1.75B tokens, seed&nbsp;42 models, checking 25 <code>acc</code> + 20 <code>acc_norm</code> = 45 pre-registered metrics (alert rule: &Delta;&nbsp;&lt;&nbsp;&minus;1.5&nbsp;pp, CI<sub>hi</sub>&nbsp;&lt;&nbsp;0, exact two-sided McNemar <span class="math-var">p</span>&nbsp;&lt;&nbsp;0.05) triggers <strong>0 / 45 alerts</strong> and <strong>0 report-defined significant drops</strong> (Holm-25 minimum adjusted <span class="math-var">p</span>&nbsp;=&nbsp;0.4970; exploratory post-hoc LAMBADA shifts do not survive Holm-25 correction and are not claimed as downstream gains).
+            </p>
+            <p>
+              <strong>Language-modeling &amp; multi-checkpoint context:</strong> On <code>fw_holdout_v3</code>, <code>fwCalOnly</code> incurs +0.74% Full PPL (15.83 vs. <code>Clean</code> 15.72). In zero-retrain Task&nbsp;A multi-checkpoint <code>xtask_v1</code>, Bespoke WSP ran exclusively on 1.75B tokens, seed&nbsp;42, while 3.5B&nbsp;s42 and 1.75B&nbsp;s43 ran earlier general <code>C13</code> (coupling operator family, training seed, and token budget).
+            </p>
+          </div>
+        </div>
+
+        <!-- Compact Task C Summary Table -->
+        <div class="table-card">
+          <div class="table-title">Task C: Counterfactual Prior-Evidence Sensitivity on <code>FW-Repeat</code> (<span class="math-var">N</span> = 8,000, 1,000 Clusters)</div>
+          <div class="table-subtitle">
+            Intact vs. bigram-swapped counterfactual (CF) accuracy (%), PE<sub>acc</sub> (pp), and synchronized cluster-bootstrap DiD vs. <code>C0 Clean</code>.
+          </div>
+          <div class="table-scroll">
+            <table class="compact-table">
+              <thead>
+                <tr>
+                  <th>Model (1.75B tokens, seed 42)</th>
+                  <th>Intact / CF (%)</th>
+                  <th>PE<sub>acc</sub> (pp)</th>
+                  <th>DiD<sub>acc</sub> vs. Clean</th>
+                  <th>Ph7 DiD<sub>acc</sub></th>
+                  <th>DiD<sub>NLL</sub></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>C0 Clean</td>
+                  <td>82.49 / 54.31</td>
+                  <td>28.18</td>
+                  <td>0.00</td>
+                  <td>0.00</td>
+                  <td>0.000</td>
+                </tr>
+                <tr class="row-primary">
+                  <td><code>fwCalOnly</code> (primary)</td>
+                  <td>84.00 / 53.78</td>
+                  <td>30.22</td>
+                  <td><span class="delta-pos">+2.05</span> [+1.55, +2.56]</td>
+                  <td><span class="delta-pos">+4.50</span> [+3.00, +6.00]</td>
+                  <td><span class="delta-pos">+0.103</span></td>
+                </tr>
+                <tr>
+                  <td><code>withProt</code> (side-by-side)</td>
+                  <td>84.00 / 53.86</td>
+                  <td>30.14</td>
+                  <td><span class="delta-pos">+1.96</span> [+1.46, +2.45]</td>
+                  <td><span class="delta-pos">+4.60</span> [+3.10, +6.20]</td>
+                  <td><span class="delta-pos">+0.102</span></td>
+                </tr>
+                <tr>
+                  <td>LoRA <code>r8-read</code> (Best list LoRA)</td>
+                  <td>82.61 / 54.28</td>
+                  <td>28.34</td>
+                  <td><span class="delta-muted">+0.16</span></td>
+                  <td><span class="delta-muted">+0.60</span></td>
+                  <td><span class="delta-muted">+0.016</span></td>
+                </tr>
+                <tr>
+                  <td>SFT-9 bespoke (<code>sft_bespoke</code>)</td>
+                  <td>82.66 / 54.28</td>
+                  <td>28.39</td>
+                  <td><span class="delta-muted">+0.21</span></td>
+                  <td><span class="delta-muted">+0.40</span></td>
+                  <td><span class="delta-muted">+0.015</span></td>
+                </tr>
+                <tr class="row-ref row-divider">
+                  <td>FullAttn (Indep. Ref.)&dagger;</td>
+                  <td>85.16 / 54.45</td>
+                  <td>30.71</td>
+                  <td>+2.54</td>
+                  <td>+6.10</td>
+                  <td>+0.106</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-footnote">
+            &dagger;Wide synchronized 95% CIs for <code>fwCalOnly</code> &minus; <code>FullAttn</code> (&minus;0.49 [&minus;2.34, +1.41]&nbsp;pp) and <code>withProt</code> &minus; <code>FullAttn</code> (&minus;0.57 [&minus;2.43, +1.29]&nbsp;pp) preclude equivalence claims to <code>FullAttn</code>.
+          </div>
+        </div>
+
+        <!-- Figure 4 -->
+        <figure class="figure-card">
+          <div class="figure-frame" data-lightbox-src="./assets/fig4_multi_ckpt_taskbc.png" data-lightbox-caption="Figure 4: Wrap-up analyses covering multi-checkpoint xtask_v1 (Task A), Public Downstream Capability Shifts and Pre-Registered Degradation Alerts (Task B), and counterfactual evidence dependence (Task C).">
+            <img src="./assets/fig4_multi_ckpt_taskbc.png" alt="Figure 4 showing three panels: (a) 3-checkpoint xtask_v1 results separating Bespoke WSP on 1.75B s42 from C13 on 1.75B s43 and 3.5B s42, (b) Task B public downstream shifts with 0/45 pre-registered alerts, and (c) Task C counterfactual prior-evidence effects." loading="eager">
+          </div>
+          <figcaption>
+            <span class="figure-zoom-hint">Click figure to enlarge</span>
+            <strong>Figure 4. Zero-retrain wrap-up analyses: 3-checkpoint <code>xtask_v1</code> (Task&nbsp;A), Public Downstream Capability Shifts and Pre-Registered Degradation Alerts (Task&nbsp;B), and counterfactual evidence dependence (Task&nbsp;C).</strong>
+            <strong>(a)</strong> Task&nbsp;A across checkpoints: Bespoke WSP ran exclusively on 1.75B tokens, seed&nbsp;42; 1.75B&nbsp;s43 and 3.5B&nbsp;s42 ran earlier general <code>C13</code>.
+            <strong>(b)</strong> Task&nbsp;B paired accuracy shifts across five public benchmarks on 1.75B tokens, seed&nbsp;42 (0/45 pre-registered alerts; exploratory LAMBADA shifts are non-significant after Holm-25 correction).
+            <strong>(c)</strong> Task&nbsp;C intact-to-counterfactual PE<sub>acc</sub> and synchronized DiD<sub>acc</sub> on <code>FW-Repeat</code> (wide <code>FullAttn</code> CI precludes equivalence).
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Section 4: Limitations, Quick Verification, BibTeX & Disclosures -->
+    <section id="limitations" class="alt-band">
+      <div class="container">
+        <div class="section-eyebrow">Section 4 &middot; Scope, Verification &amp; Citation</div>
+        <h2>Honest Scope Boundaries, Bit-Exact Verification &amp; Citation</h2>
+
+        <!-- Honest Scope & Limitations Card -->
+        <div class="callout callout-amber">
+          <div class="callout-title">Honest Scope &amp; Limitations</div>
+          <p>Six explicit boundaries scope every claim in this preprint:</p>
+          <div class="limits-grid">
+            <div class="limit-item">
+              <strong>1. Single-Checkpoint Bespoke Scope</strong>
+              <code>fwCalOnly</code> and <code>withProt</code> were discovered and evaluated strictly on <code>ResCSA C0</code> (1.75B tokens, seed&nbsp;42). Fixed general <code>C13</code> fails 5/10 on this unseen checkpoint, Task&nbsp;A couples operator/seed/token budget, and automated cross-checkpoint generalization remains open.
+            </div>
+            <div class="limit-item">
+              <strong>2. Discovery Cost &amp; Perplexity Trade-Off</strong>
+              The 24.01&nbsp;s GPU (34.76&nbsp;s cold E2E, 1.53&nbsp;GiB peak allocated VRAM) rebuild inherits 1.51&nbsp;h (88 DEV configs) of labeled discovery plus unpriced cloud AI assistance, and incurs +0.74% FineWeb-Edu PPL (vs. &minus;0.01% for <code>sft_same9_fwcal_ce</code>).
+            </div>
+            <div class="limit-item">
+              <strong>3. Synthetic Range Widening &amp; LoRA Trade-Off</strong>
+              While worst-phase accuracy rises on 5/5 <code>holdout_v3</code> suites, periodicity persists and range widens on 2/5 (<code>InSeq</code>, <code>OOD-L650</code>). List-supervised LoRA achieves higher in-domain mean accuracy (91.53%&ndash;100.00%) and smaller phase gaps (0.00&ndash;28.80&nbsp;pp) across all 5/5 suites.
+            </div>
+            <div class="limit-item">
+              <strong>4. Counterfactual Non-Equivalence &amp; Causal Bounds</strong>
+              Wide <code>fwCalOnly</code>&nbsp;&minus;&nbsp;<code>FullAttn</code> CIs ([&minus;2.34, +1.41]&nbsp;pp) preclude claiming equivalence to <code>FullAttn</code>. Target-slot probes do not establish general unknown-address binding, and bigram substitution does not isolate single-layer compressed KV pathways.
+            </div>
+            <div class="limit-item">
+              <strong>5. Sample-Level Statistical Inference Only</strong>
+              Pointwise 95% paired cluster-bootstrap CIs quantify test-sample uncertainty for fixed weights, prescription, and protocol&mdash;not training seed, cross-checkpoint, or discovery variance (unreplicated; <code>sft_random_9tensor</code> is a single draw, <code>seed=20270601</code>).
+            </div>
+            <div class="limit-item">
+              <strong>6. Natural-Text Length &amp; Unverified Corpus Overlap</strong>
+              <code>xtask_fw_natural_repeat</code> tests filtered passages of 94&ndash;389 tokens (mean 180.7), not 10k-token or random text; escaping <span class="math-var">T</span>&nbsp;=&nbsp;16 does not exclude multi-layer local propagation across 28 layers, and base-pretraining overlap is unverified on disk.
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Line Quick Verification Card (Zero Clipping) -->
+        <div id="verify" class="code-card">
+          <div class="code-card-head">
+            <span class="code-card-title">Quick Bit-Exact Verification (CPU &middot; SafeTensors Patch)</span>
+            <button class="copy-btn" type="button" data-copy-target="verify-code">Copy commands</button>
+          </div>
+          <pre><code id="verify-code">git clone https://github.com/xuyao-zhang/periodic-weak-spots-wsp &amp;&amp; cd periodic-weak-spots-wsp
+pip install -r requirements.txt  # fetch seed-42.pt (wsedoc/phase-sensitive-kv) &amp; .safetensors patch
+python src/wsp/apply_patch.py \
+  --base-ckpt ./seed-42.pt \
+  --expected-base-sha256 a1b6c19884e8ccd3570bff48b748a85920aed00083470dc591b51f8e0153b543 \
+  --patch-path ./patches/c0_bespoke_fwCalOnly_9tensor.safetensors \
+  --expected-sha256 9522d30b531e45cf865e72fa72f4aaa9fb525f33c3b1f7cd899386f1e5bec34e \
+  --verify-only</code></pre>
+          <div class="code-meta-strip">
+            <span><strong>State-Dict SHA-256:</strong> 9522d30b531e45cf...</span>
+            <span><strong>Tensors:</strong> 9 modified / 470 unchanged</span>
+            <span><strong>QK-Norm:</strong> 56/56 max|&Delta;| = 0.0</span>
+            <span><strong>Hooks:</strong> 0</span>
+          </div>
+        </div>
+
+        <!-- Interactive One-Click Copy BibTeX Card -->
+        <div id="bibtex" class="code-card">
+          <div class="code-card-head">
+            <span class="code-card-title">BibTeX Citation (Preprint 2026)</span>
+            <button class="copy-btn" type="button" data-copy-target="bibtex-code">Copy BibTeX</button>
+          </div>
+          <pre><code id="bibtex-code">@misc{zhang2026mitigating,
+  title         = {Mitigating Periodic Retrieval Weak Spots in Chunked KV Compression via Zero-Gradient Weight Editing},
+  author        = {Xuyao Zhang},
+  year          = {2026},
+  howpublished  = {Preprint (2026)},
+  url           = {https://doi.org/10.5281/zenodo.24652968},
+  note          = {Code: https://github.com/xuyao-zhang/periodic-weak-spots-wsp}
+}</code></pre>
+        </div>
+
+        <!-- Transparent AI Assistance Disclosure -->
+        <div class="disclosure-box">
+          <h3>Transparent AI Assistance Disclosure</h3>
+          <p>
+            AI coding and reasoning agents were used extensively throughout this research project, including in experimental design iteration, mechanistic diagnosis, mathematical formulation, implementation of calibration and evaluation scripts, data analysis, figure generation, independently implemented computational verification (AI-agent audits of frozen manifests, zero-hook integrity, and recomputed statistics&mdash;not third-party human audits), and manuscript drafting and editing.
+            Multi-role agent coordination logs record internal workflow roles (<code>@coordinator</code>, <code>@diagnostician</code>, <code>@wsp_author</code>, <code>@eval_runner</code>, <code>@holdout_runner</code>, <code>@verifier</code>) without recording interactive LLM model or sub-version identifiers; accordingly, unlogged version strings are not fabricated.
+            In addition, the human author used interactive large language models (including the Gemini and GPT families) to assist with ideation, experimental discussion, mechanistic analysis, and pre-release review and verification.
+            Every quantitative claim, table, and equation is directly grounded in executed code and saved experimental artifacts, and the human author has reviewed all core scientific claims, numerical summaries, figures, limitations, and disclosures and takes full academic and ethical responsibility for the work.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Third-Party Attribution & License Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-heading">Third-Party Attributions &amp; Upstream Licenses</div>
+          <ul class="notice-list">
+            <li><strong>Qwen3-0.6B Architecture &amp; Tokenizer</strong> (<code>Qwen/Qwen3-0.6B</code>, Apache-2.0): architecture and tokenizer only; pretrained weights were not evaluated.</li>
+            <li><strong><code>phase-sensitive-kv</code></strong> (<code>ShengenWu/phase-sensitive-kv</code> &amp; <code>wsedoc/phase-sensitive-kv</code>, MIT License): upstream <code>ResCSA C0</code> / <code>FullAttn</code> code and checkpoints.</li>
+            <li><strong><code>Periodic-Weak-Spots</code></strong> (<code>UltimateJupiter/Periodic-Weak-Spots</code>, MIT License; Zhu et al., 2026): periodic weak-spot discovery and Design-A padding protocol.</li>
+            <li><strong>FineWeb-Edu (<code>sample-10BT</code>)</strong> (<code>HuggingFaceFW/fineweb-edu</code>, ODC-BY 1.0) &amp; <strong>High-Quality English Sentences</strong> (<code>agentlans/high-quality-english-sentences</code>, ODC-BY 1.0).</li>
+            <li><strong>Downstream Benchmarks &amp; Harness</strong>: <code>lm-evaluation-harness</code> v0.4.3 (MIT License) with LAMBADA-OpenAI, HellaSwag, PIQA, ARC-Easy, and SciQ.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-heading">Release &amp; Contact</div>
+          <p>
+            Code and lightweight weight-edit patches (<code>.safetensors</code> only; no redistributed third-party base checkpoints or datasets) are released under the <strong>MIT License</strong> (Copyright &copy; 2026 Xuyao Zhang). Preprint PDF is provided for open academic reading.
+          </p>
+          <p style="margin-top: 0.65rem;">
+            <strong>Author:</strong> Xuyao Zhang (<a href="https://orcid.org/0009-0005-9421-6199" target="_blank" rel="noopener noreferrer">ORCID: 0009-0005-9421-6199</a>)<br>
+            <strong>Repository:</strong> <a href="https://github.com/xuyao-zhang/periodic-weak-spots-wsp" target="_blank" rel="noopener noreferrer">github.com/xuyao-zhang/periodic-weak-spots-wsp</a><br>
+            <strong>Contact:</strong> <a href="mailto:xuyao.zhang@outlook.com">xuyao.zhang@outlook.com</a>
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>Mitigating Periodic Retrieval Weak Spots in Chunked KV Compression via Zero-Gradient Weight Editing &middot; Preprint (2026)</span>
+        <span>Zero external CDN dependencies &middot; Self-contained static academic page</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal for Full-Resolution Figure Viewing -->
+  <div id="figure-lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure preview">
+    <div class="lightbox-panel">
+      <button id="lightbox-close" class="lightbox-close" type="button">Close (Esc)</button>
+      <img id="lightbox-img" src="" alt="">
+      <div id="lightbox-caption" class="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function copyText(text, btn) {
+        var original = btn.textContent;
+        function markCopied() {
+          btn.textContent = 'Copied!';
+          btn.classList.add('copied');
+          window.setTimeout(function () {
+            btn.textContent = original;
+            btn.classList.remove('copied');
+          }, 1800);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+            fallbackCopy(text, markCopied);
+          });
+        } else {
+          fallbackCopy(text, markCopied);
+        }
+      }
+
+      function fallbackCopy(text, onDone) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          onDone();
+        } catch (err) {
+          // Ignore clipboard errors in restricted environments
+        }
+        document.body.removeChild(ta);
+      }
+
+      document.querySelectorAll('.copy-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetId = btn.getAttribute('data-copy-target');
+          var el = document.getElementById(targetId);
+          if (el) {
+            copyText(el.textContent.trim(), btn);
+          }
+        });
+      });
+
+      var lightbox = document.getElementById('figure-lightbox');
+      var lightboxImg = document.getElementById('lightbox-img');
+      var lightboxCaption = document.getElementById('lightbox-caption');
+      var lightboxClose = document.getElementById('lightbox-close');
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        lightboxImg.src = '';
+      }
+
+      document.querySelectorAll('.figure-frame').forEach(function (frame) {
+        frame.addEventListener('click', function () {
+          lightboxImg.src = frame.getAttribute('data-lightbox-src') || '';
+          var img = frame.querySelector('img');
+          lightboxImg.alt = img ? img.alt : '';
+          lightboxCaption.textContent = frame.getAttribute('data-lightbox-caption') || '';
+          lightbox.classList.add('open');
+        });
+      });
+
+      if (lightboxClose) {
+        lightboxClose.addEventListener('click', closeLightbox);
+      }
+      if (lightbox) {
+        lightbox.addEventListener('click', function (evt) {
+          if (evt.target === lightbox) {
+            closeLightbox();
+          }
+        });
+      }
+      document.addEventListener('keydown', function (evt) {
+        if (evt.key === 'Escape' && lightbox.classList.contains('open')) {
+          closeLightbox();
+        }
+      });
+
+      var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a'));
+      var sections = navLinks
+        .map(function (a) {
+          return document.getElementById(a.getAttribute('href').slice(1));
+        })
+        .filter(Boolean);
+
+      function updateActiveNav() {
+        var scrollPos = window.scrollY + 110;
+        var current = null;
+        for (var i = 0; i < sections.length; i++) {
+          if (sections[i].offsetTop <= scrollPos) {
+            current = sections[i].id;
+          }
+        }
+        navLinks.forEach(function (a) {
+          var isMatch = current && a.getAttribute('href') === '#' + current;
+          a.classList.toggle('active', Boolean(isMatch));
+        });
+      }
+
+      window.addEventListener('scroll', updateActiveNav, { passive: true });
+      updateActiveNav();
+    })();
+  </script>
+</body>
+</html>

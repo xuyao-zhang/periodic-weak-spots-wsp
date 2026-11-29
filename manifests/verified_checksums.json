@@ -1,0 +1,293 @@
+{
+  "schema_version": 1,
+  "project": "Mitigating Periodic Retrieval Weak Spots in Chunked KV Compression via Zero-Gradient Weight Editing",
+  "author": {
+    "name": "Xuyao Zhang",
+    "orcid": "0009-0005-9421-6199",
+    "affiliation": "Gaoping No. 4 Middle School",
+    "email": "xuyao.zhang@outlook.com"
+  },
+  "license": "MIT",
+  "links": {
+    "github_repo": "https://github.com/xuyao-zhang/periodic-weak-spots-wsp",
+    "project_page": "https://xuyao-zhang.github.io/periodic-weak-spots-wsp/",
+    "zenodo_preprint": "https://doi.org/10.5281/zenodo.24652968",
+    "model_patches_hub": "https://huggingface.co/BeichenSi/periodic-weak-spots-wsp"
+  },
+  "base_checkpoint": {
+    "hub_id": "wsedoc/phase-sensitive-kv",
+    "file": "c0-1p75b/seed-42.pt",
+    "file_sha256": "a1b6c19884e8ccd3570bff48b748a85920aed00083470dc591b51f8e0153b543",
+    "file_size_bytes": 2210054583,
+    "state_dict_dtype": "torch.bfloat16",
+    "state_dict_sha256": "ac04fa7193575385bedfaea1f954013cbdfb6e280fecb53150b00f11b0a4357f",
+    "total_tensors": 479,
+    "unique_parameters": 552468928,
+    "pretraining_tokens": 1749942272,
+    "qk_norm_tensor_count": 56
+  },
+  "patches": [
+    {
+      "patch_name": "c0_bespoke_fwCalOnly_9tensor",
+      "file": "patches/c0_bespoke_fwCalOnly_9tensor.safetensors",
+      "patch_mode": "replace_bf16",
+      "role": "primary",
+      "file_size_bytes": 25953760,
+      "file_sha256": "55aa835a9d299ead0a23e3d4f40460748f9b9749b660be834df9aaac7f961d34",
+      "patched_state_dict_sha256": "9522d30b531e45cf865e72fa72f4aaa9fb525f33c3b1f7cd899386f1e5bec34e",
+      "total_tensors_checked": 479,
+      "modified_tensor_count": 9,
+      "unchanged_tensor_count": 470,
+      "modified_parameter_count": 12976128,
+      "qk_norm_tensors_verified": 56,
+      "qk_norm_bit_exact": true,
+      "qk_norm_max_abs_diff": 0.0,
+      "total_hooks": 0,
+      "modified_tensors": [
+        {
+          "name": "model.layers.13.self_attn.c_k.weight",
+          "shape": [128, 1024],
+          "dtype": "torch.bfloat16",
+          "numel": 131072
+        },
+        {
+          "name": "model.layers.13.self_attn.o_proj.weight",
+          "shape": [1024, 2048],
+          "dtype": "torch.bfloat16",
+          "numel": 2097152
+        },
+        {
+          "name": "model.layers.17.self_attn.c_k.weight",
+          "shape": [128, 1024],
+          "dtype": "torch.bfloat16",
+          "numel": 131072
+        },
+        {
+          "name": "model.layers.17.self_attn.o_proj.weight",
+          "shape": [1024, 2048],
+          "dtype": "torch.bfloat16",
+          "numel": 2097152
+        },
+        {
+          "name": "model.layers.17.self_attn.q_proj.weight",
+          "shape": [2048, 1024],
+          "dtype": "torch.bfloat16",
+          "numel": 2097152
+        },
+        {
+          "name": "model.layers.20.self_attn.o_proj.weight",
+          "shape": [1024, 2048],
+          "dtype": "torch.bfloat16",
+          "numel": 2097152
+        },
+        {
+          "name": "model.layers.21.self_attn.c_k.weight",
+          "shape": [128, 1024],
+          "dtype": "torch.bfloat16",
+          "numel": 131072
+        },
+        {
+          "name": "model.layers.21.self_attn.o_proj.weight",
+          "shape": [1024, 2048],
+          "dtype": "torch.bfloat16",
+          "numel": 2097152
+        },
+        {
+          "name": "model.layers.24.self_attn.o_proj.weight",
+          "shape": [1024, 2048],
+          "dtype": "torch.bfloat16",
+          "numel": 2097152
+        }
+      ]
+    },
+    {
+      "patch_name": "c0_bespoke_withProt_9tensor",
+      "file": "patches/c0_bespoke_withProt_9tensor.safetensors",
+      "patch_mode": "replace_bf16",
+      "role": "side_by_side_frozen_variant",
+      "file_size_bytes": 25953760,
+      "file_sha256": "8825c72673f424fccb31398ff0560dc731ee4dd013096b21e5a083fb860a5fa2",
+      "patched_state_dict_sha256": "d0279d1aaef67114d5f08e823ca762d77daf4fb19b3d2f890c082cb7e8acafad",
+      "total_tensors_checked": 479,
+      "modified_tensor_count": 9,
+      "unchanged_tensor_count": 470,
+      "modified_parameter_count": 12976128,
+      "qk_norm_tensors_verified": 56,
+      "qk_norm_bit_exact": true,
+      "qk_norm_max_abs_diff": 0.0,
+      "total_hooks": 0,
+      "modified_tensors": [
+        {
+          "name": "model.layers.13.self_attn.c_k.weight",
+          "shape": [128, 1024],
+          "dtype": "torch.bfloat16",
+          "numel": 131072
+        },
+        {
+          "name": "model.layers.13.self_attn.o_proj.weight",
+          "shape": [1024, 2048],
+          "dtype": "torch.bfloat16",
+          "numel": 2097152
+        },
+        {
+          "name": "model.layers.17.self_attn.c_k.weight",
+          "shape": [128, 1024],
+          "dtype": "torch.bfloat16",
+          "numel": 131072
+        },
+        {
+          "name": "model.layers.17.self_attn.o_proj.weight",
+          "shape": [1024, 2048],
+          "dtype": "torch.bfloat16",
+          "numel": 2097152
+        },
+        {
+          "name": "model.layers.17.self_attn.q_proj.weight",
+          "shape": [2048, 1024],
+          "dtype": "torch.bfloat16",
+          "numel": 2097152
+        },
+        {
+          "name": "model.layers.20.self_attn.o_proj.weight",
+          "shape": [1024, 2048],
+          "dtype": "torch.bfloat16",
+          "numel": 2097152
+        },
+        {
+          "name": "model.layers.21.self_attn.c_k.weight",
+          "shape": [128, 1024],
+          "dtype": "torch.bfloat16",
+          "numel": 131072
+        },
+        {
+          "name": "model.layers.21.self_attn.o_proj.weight",
+          "shape": [1024, 2048],
+          "dtype": "torch.bfloat16",
+          "numel": 2097152
+        },
+        {
+          "name": "model.layers.24.self_attn.o_proj.weight",
+          "shape": [1024, 2048],
+          "dtype": "torch.bfloat16",
+          "numel": 2097152
+        }
+      ]
+    },
+    {
+      "patch_name": "c0_c13_4tensor",
+      "file": "patches/c0_c13_4tensor.safetensors",
+      "patch_mode": "replace_bf16",
+      "role": "general_automated_baseline_failure_case",
+      "file_size_bytes": 8913816,
+      "file_sha256": "75a41740d3cb03b4b0bdd59e8a9ff6f45f07dfdfd02c5ce3eeb8a56692e9e2a7",
+      "patched_state_dict_sha256": "46fa5abc750bed80b70a3350fd2e4cf666b53d2aca49199a449c422b07572110",
+      "total_tensors_checked": 479,
+      "modified_tensor_count": 4,
+      "unchanged_tensor_count": 475,
+      "modified_parameter_count": 4456448,
+      "qk_norm_tensors_verified": 56,
+      "qk_norm_bit_exact": true,
+      "qk_norm_max_abs_diff": 0.0,
+      "total_hooks": 0,
+      "modified_tensors": [
+        {
+          "name": "model.layers.17.self_attn.c_k.weight",
+          "shape": [128, 1024],
+          "dtype": "torch.bfloat16",
+          "numel": 131072
+        },
+        {
+          "name": "model.layers.17.self_attn.o_proj.weight",
+          "shape": [1024, 2048],
+          "dtype": "torch.bfloat16",
+          "numel": 2097152
+        },
+        {
+          "name": "model.layers.21.self_attn.c_k.weight",
+          "shape": [128, 1024],
+          "dtype": "torch.bfloat16",
+          "numel": 131072
+        },
+        {
+          "name": "model.layers.21.self_attn.o_proj.weight",
+          "shape": [1024, 2048],
+          "dtype": "torch.bfloat16",
+          "numel": 2097152
+        }
+      ]
+    },
+    {
+      "patch_name": "sft_same9_fwcal_ce_9tensor",
+      "file": "patches/sft_same9_fwcal_ce_9tensor.safetensors",
+      "patch_mode": "replace_bf16",
+      "role": "post_hoc_matched_corpus_sft_control",
+      "file_size_bytes": 25953752,
+      "file_sha256": "94a7c81c175dd6ef63e867a716a952e74cafa29d3479500896a6ba4e51faedd0",
+      "patched_state_dict_sha256": "25bf85df7bf46e7a98f594c01e3d3e74aa5f7005622b95b7eed5d3ad017ef5f5",
+      "total_tensors_checked": 479,
+      "modified_tensor_count": 9,
+      "unchanged_tensor_count": 470,
+      "modified_parameter_count": 12976128,
+      "qk_norm_tensors_verified": 56,
+      "qk_norm_bit_exact": true,
+      "qk_norm_max_abs_diff": 0.0,
+      "total_hooks": 0,
+      "modified_tensors": [
+        {
+          "name": "model.layers.13.self_attn.c_k.weight",
+          "shape": [128, 1024],
+          "dtype": "torch.bfloat16",
+          "numel": 131072
+        },
+        {
+          "name": "model.layers.13.self_attn.o_proj.weight",
+          "shape": [1024, 2048],
+          "dtype": "torch.bfloat16",
+          "numel": 2097152
+        },
+        {
+          "name": "model.layers.17.self_attn.c_k.weight",
+          "shape": [128, 1024],
+          "dtype": "torch.bfloat16",
+          "numel": 131072
+        },
+        {
+          "name": "model.layers.17.self_attn.o_proj.weight",
+          "shape": [1024, 2048],
+          "dtype": "torch.bfloat16",
+          "numel": 2097152
+        },
+        {
+          "name": "model.layers.17.self_attn.q_proj.weight",
+          "shape": [2048, 1024],
+          "dtype": "torch.bfloat16",
+          "numel": 2097152
+        },
+        {
+          "name": "model.layers.20.self_attn.o_proj.weight",
+          "shape": [1024, 2048],
+          "dtype": "torch.bfloat16",
+          "numel": 2097152
+        },
+        {
+          "name": "model.layers.21.self_attn.c_k.weight",
+          "shape": [128, 1024],
+          "dtype": "torch.bfloat16",
+          "numel": 131072
+        },
+        {
+          "name": "model.layers.21.self_attn.o_proj.weight",
+          "shape": [1024, 2048],
+          "dtype": "torch.bfloat16",
+          "numel": 2097152
+        },
+        {
+          "name": "model.layers.24.self_attn.o_proj.weight",
+          "shape": [1024, 2048],
+          "dtype": "torch.bfloat16",
+          "numel": 2097152
+        }
+      ]
+    }
+  ]
+}

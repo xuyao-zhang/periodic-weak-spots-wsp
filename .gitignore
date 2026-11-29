@@ -1,0 +1,37 @@
+# Python bytecode & packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments & secrets
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# Model checkpoints, binary artifacts, and local datasets
+*.pt
+*.pth
+*.bin
+*.ckpt
+*.npz
+*.parquet
+*.gz
+data/
+models/
+outputs/
+results/
+checkpoints/
+cache/
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
