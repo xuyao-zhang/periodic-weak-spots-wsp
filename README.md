@@ -13,6 +13,10 @@
 
 ## TL;DR
 
+This preprint studies how to mitigate the periodic retrieval weak spots (phase sensitivity) that Zhu et al. ([arXiv:2609.36322](https://arxiv.org/abs/2609.36322)) reported in chunked KV-cache compression (including DeepSeek-V4 and Qwen3-0.6B). On a 552.47M-parameter ResCSA C0 checkpoint (1.75B tokens, seed 42), a checkpoint-specific 9-tensor zero-gradient weight edit lifts worst-phase retrieval accuracy by +6.07 to +20.00 percentage points across five held-out list suites and improves natural-text repeat recall by +1.51 pp (+4.20 pp at boundary phase 7; +1.78 pp over matched-corpus SFT) with 0/45 downstream alerts. Transfer to DeepSeek-V4 remains untested.
+
+中文简介：针对字节 Seed 团队在 DeepSeek-V4 与 Qwen3-0.6B 分块 KV 缓存压缩中指出的周期性检索弱点（相位敏感性，[arXiv:2609.36322](https://arxiv.org/abs/2609.36322)），本文在 552.47M 参数 ResCSA C0 模型上验证了零梯度 9-tensor 权重编辑可显著提升最差相位检索准确率并迁移至自然文本召回（向 DeepSeek-V4 的跨模型迁移仍待后续验证）。
+
 On `552.47M`-parameter `ResCSA C0` (`W=8, S=8, T=16`, pretrained for `1.75B` tokens, seed `42`), clean retrieval accuracy collapses to **`3.00%`** at chunk-boundary phase `7` despite **`95.0%–100.0%`** target-slot linear probe readability (`97.1%–100.0%` pre-norm), while a fixed automated edit (`C13`) passes `10/10` gates on two dev-seen checkpoints yet fails `5/10` (`0/5` retrieval) on this unseen checkpoint. Diagnosing this checkpoint yields a static 9-tensor closed-form edit—RoPE-band key rescaling, rank-2 `L17` common-mode attenuation (`I - 0.60 U_2 U_2^T`, retaining `40%` amplitude / `16%` squared norm), and ridge-filtered `W_O` balancing—instantiated strictly from unlabeled FineWeb-Edu covariances (`fwCalOnly`, primary; `withProt` side-by-side) in **`24.01 s`** GPU (`34.76 s` cold E2E, `1.53 GiB` peak allocated VRAM, inheriting `1.51 h` / `88` DEV configs of prior FIT/DEV discovery cost). On post-freeze benchmarks, `fwCalOnly` lifts worst-phase accuracy on all `5/5` list suites (`+6.07` to `+20.00 pp`, narrowing full-phase range on `3/5` and widening on `2/5`), improves natural-text `FW-Repeat` (`94–389` tokens, mean `180.7`) to **`84.00%`** vs. Clean `82.49%` (`+1.51 pp [+1.11, +1.91]`, `Ph7 +4.20 pp`, narrowing `56.5%` / `70.0%` of the Clean–FullAttn gap, and leading post-hoc matched-corpus 9-tensor SFT at `82.23%` by **`+1.78 pp [+1.36, +2.21]`**), strengthens counterfactual prior-evidence dependence (`DiD_acc = +2.05 pp [+1.55, +2.56]`, `Ph7 +4.50 pp`), and triggers **`0/45`** downstream alerts at **`+0.74%`** FineWeb-Edu PPL.
 
 ![Hero Overview](assets/fig1_hero_main.png)
@@ -192,6 +196,8 @@ periodic-weak-spots-wsp/
 ├── docs/                                  # Static GitHub Pages site + Preprint PDF
 │   ├── index.html
 │   ├── Preprint_Named_Final.pdf
+│   ├── robots.txt
+│   ├── sitemap.xml
 │   └── assets/
 ├── manifests/
 │   └── verified_checksums.json            # Full SHA-256 & QK-norm/hook verification manifest
