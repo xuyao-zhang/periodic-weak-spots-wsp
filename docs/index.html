@@ -4,8 +4,76 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mitigating Periodic Retrieval Weak Spots in Chunked KV Compression via Zero-Gradient Weight Editing</title>
-  <meta name="description" content="Academic project page for Mitigating Periodic Retrieval Weak Spots in Chunked KV Compression via Zero-Gradient Weight Editing (Preprint 2026) by Xuyao Zhang.">
+  <meta name="description" content="This preprint studies how to mitigate periodic retrieval weak spots (phase sensitivity) reported by Zhu et al. (arXiv:2609.36322) in chunked KV-cache compression (DeepSeek-V4 and Qwen3-0.6B). On 552.47M-parameter ResCSA C0, a 9-tensor zero-gradient weight edit lifts worst-phase retrieval by +6.07 to +20.00 pp and natural-text repeat recall by +1.51 pp (+4.20 pp Ph7); transfer to DeepSeek-V4 remains untested.">
   <meta name="author" content="Xuyao Zhang">
+  <link rel="canonical" href="https://xuyao-zhang.github.io/periodic-weak-spots-wsp/">
+
+  <!-- Google Scholar / Highwire Press Citation Metadata -->
+  <meta name="citation_title" content="Mitigating Periodic Retrieval Weak Spots in Chunked KV Compression via Zero-Gradient Weight Editing">
+  <meta name="citation_author" content="Zhang, Xuyao">
+  <meta name="citation_author_orcid" content="0009-0005-9421-6199">
+  <meta name="citation_author_institution" content="Gaoping No. 4 Middle School">
+  <meta name="citation_publication_date" content="2026/11/29">
+  <meta name="citation_online_date" content="2026/11/29">
+  <meta name="citation_doi" content="10.5281/zenodo.24652968">
+  <meta name="citation_pdf_url" content="https://xuyao-zhang.github.io/periodic-weak-spots-wsp/Preprint_Named_Final.pdf">
+  <meta name="citation_public_url" content="https://xuyao-zhang.github.io/periodic-weak-spots-wsp/">
+  <meta name="citation_language" content="en">
+
+  <!-- OpenGraph Metadata -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Mitigating Periodic Retrieval Weak Spots in Chunked KV Compression via Zero-Gradient Weight Editing">
+  <meta property="og:description" content="This preprint studies how to mitigate periodic retrieval weak spots (phase sensitivity) reported by Zhu et al. (arXiv:2609.36322) in chunked KV-cache compression (DeepSeek-V4 and Qwen3-0.6B). On 552.47M-parameter ResCSA C0, a 9-tensor zero-gradient weight edit lifts worst-phase retrieval by +6.07 to +20.00 pp and natural-text repeat recall by +1.51 pp (+4.20 pp Ph7); transfer to DeepSeek-V4 remains untested.">
+  <meta property="og:url" content="https://xuyao-zhang.github.io/periodic-weak-spots-wsp/">
+  <meta property="og:image" content="https://xuyao-zhang.github.io/periodic-weak-spots-wsp/assets/fig1_hero_main.png">
+
+  <!-- Twitter Card Metadata -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mitigating Periodic Retrieval Weak Spots in Chunked KV Compression via Zero-Gradient Weight Editing">
+  <meta name="twitter:description" content="This preprint studies how to mitigate periodic retrieval weak spots (phase sensitivity) reported by Zhu et al. (arXiv:2609.36322) in chunked KV-cache compression (DeepSeek-V4 and Qwen3-0.6B). On 552.47M-parameter ResCSA C0, a 9-tensor zero-gradient weight edit lifts worst-phase retrieval by +6.07 to +20.00 pp and natural-text repeat recall by +1.51 pp (+4.20 pp Ph7); transfer to DeepSeek-V4 remains untested.">
+  <meta name="twitter:image" content="https://xuyao-zhang.github.io/periodic-weak-spots-wsp/assets/fig1_hero_main.png">
+
+  <!-- Structured Data (Schema.org ScholarlyArticle) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    "headline": "Mitigating Periodic Retrieval Weak Spots in Chunked KV Compression via Zero-Gradient Weight Editing",
+    "description": "This preprint studies how to mitigate periodic retrieval weak spots (phase sensitivity) reported by Zhu et al. (arXiv:2609.36322) in chunked KV-cache compression (DeepSeek-V4 and Qwen3-0.6B). On 552.47M-parameter ResCSA C0, a 9-tensor zero-gradient weight edit lifts worst-phase retrieval by +6.07 to +20.00 pp and natural-text repeat recall by +1.51 pp (+4.20 pp Ph7); transfer to DeepSeek-V4 remains untested.",
+    "author": {
+      "@type": "Person",
+      "name": "Xuyao Zhang",
+      "identifier": "https://orcid.org/0009-0005-9421-6199",
+      "sameAs": "https://orcid.org/0009-0005-9421-6199",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "Gaoping No. 4 Middle School"
+      }
+    },
+    "datePublished": "2026-11-29",
+    "inLanguage": "en",
+    "identifier": "https://doi.org/10.5281/zenodo.24652968",
+    "url": "https://xuyao-zhang.github.io/periodic-weak-spots-wsp/",
+    "image": "https://xuyao-zhang.github.io/periodic-weak-spots-wsp/assets/fig1_hero_main.png",
+    "isAccessibleForFree": true,
+    "sameAs": [
+      "https://doi.org/10.5281/zenodo.24652968",
+      "https://github.com/xuyao-zhang/periodic-weak-spots-wsp",
+      "https://huggingface.co/BeichenSi/periodic-weak-spots-wsp"
+    ],
+    "encoding": {
+      "@type": "MediaObject",
+      "contentUrl": "https://xuyao-zhang.github.io/periodic-weak-spots-wsp/Preprint_Named_Final.pdf",
+      "encodingFormat": "application/pdf"
+    },
+    "citation": {
+      "@type": "CreativeWork",
+      "name": "Zhu et al. (arXiv:2609.36322)",
+      "url": "https://arxiv.org/abs/2609.36322",
+      "identifier": "arXiv:2609.36322"
+    }
+  }
+  </script>
   <style>
     :root {
       --bg: #ffffff;
@@ -322,7 +390,36 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 0.65rem;
-      margin-bottom: 2.25rem;
+      margin-bottom: 1.55rem;
+    }
+
+    /* Hero Problem-Oriented Bilingual Intro Box */
+    .hero-intro-box {
+      max-width: 880px;
+      margin: 0 auto 1.7rem;
+      padding: 1.05rem 1.35rem;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--accent);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      text-align: left;
+    }
+
+    .hero-intro-en {
+      font-size: 0.92rem;
+      line-height: 1.62;
+      color: var(--ink);
+      margin: 0 0 0.65rem;
+    }
+
+    .hero-intro-zh {
+      font-size: 0.835rem;
+      line-height: 1.6;
+      color: var(--ink-muted);
+      padding-top: 0.6rem;
+      border-top: 1px solid var(--border);
+      margin: 0;
     }
 
     .btn {
@@ -480,6 +577,15 @@
       border-radius: var(--radius);
       padding: 1.35rem 1.55rem;
       margin-bottom: 1.85rem;
+    }
+
+    .abstract-heading {
+      font-family: var(--serif);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink-strong);
+      margin: 0 0 0.65rem;
+      letter-spacing: -0.01em;
     }
 
     .abstract-card p {
@@ -1160,6 +1266,17 @@
       .action-bar {
         flex-direction: column;
         align-items: stretch;
+        margin-bottom: 1.25rem;
+      }
+      .hero-intro-box {
+        padding: 0.9rem 1rem;
+        margin-bottom: 1.35rem;
+      }
+      .hero-intro-en {
+        font-size: 0.88rem;
+      }
+      .hero-intro-zh {
+        font-size: 0.81rem;
       }
       .btn {
         justify-content: center;
@@ -1236,6 +1353,16 @@
         </a>
       </div>
 
+      <!-- Problem-Oriented Bilingual Summary -->
+      <div class="hero-intro-box" aria-label="Problem-oriented overview">
+        <p class="hero-intro-en">
+          This preprint studies how to mitigate the periodic retrieval weak spots (phase sensitivity) that Zhu et al. (<a href="https://arxiv.org/abs/2609.36322" target="_blank" rel="noopener noreferrer">arXiv:2609.36322</a>) reported in chunked KV-cache compression (including DeepSeek-V4 and Qwen3-0.6B). On a 552.47M-parameter ResCSA C0 checkpoint (1.75B tokens, seed 42), a checkpoint-specific 9-tensor zero-gradient weight edit lifts worst-phase retrieval accuracy by +6.07 to +20.00 percentage points across five held-out list suites and improves natural-text repeat recall by +1.51 pp (+4.20 pp at boundary phase 7; +1.78 pp over matched-corpus SFT) with 0/45 downstream alerts. Transfer to DeepSeek-V4 remains untested.
+        </p>
+        <p class="hero-intro-zh" lang="zh-Hans">
+          中文简介：针对字节 Seed 团队在 DeepSeek-V4 与 Qwen3-0.6B 分块 KV 缓存压缩中指出的周期性检索弱点（相位敏感性，<a href="https://arxiv.org/abs/2609.36322" target="_blank" rel="noopener noreferrer">arXiv:2609.36322</a>），本文在 552.47M 参数 ResCSA C0 模型上验证了零梯度 9-tensor 权重编辑可显著提升最差相位检索准确率并迁移至自然文本召回（向 DeepSeek-V4 的跨模型迁移仍待后续验证）。
+        </p>
+      </div>
+
       <!-- Key-Metric Highlight Strip -->
       <div class="metric-strip" role="list" aria-label="Verified headline metrics">
         <div class="metric-card neutral-accent" role="listitem">
@@ -1275,16 +1402,17 @@
         <div class="section-eyebrow">Section 1 &middot; Overview &amp; Core Findings</div>
         <h2>Periodic Weak Spots Persist Despite Readable Caches&mdash;and Follow Checkpoint-Specific Circuits</h2>
 
-        <div class="abstract-card">
+        <div id="abstract" class="abstract-card" aria-labelledby="abstract-heading">
+          <h3 id="abstract-heading" class="abstract-heading">Abstract</h3>
           <p>
-            <strong>TL;DR &amp; Abstract.</strong>
-            Chunked KV-cache compression reduces Transformer memory yet induces <em>periodic retrieval weak spots</em> at chunk stride <span class="math-var">W</span>.
-            On <code>ResCSA C0</code> (<strong>552.47M</strong> unique parameters on the Qwen3-0.6B architecture and tokenizer; <span class="math-var">W</span>&nbsp;=&nbsp;<span class="math-var">S</span>&nbsp;=&nbsp;8, local window <span class="math-var">T</span>&nbsp;=&nbsp;16; pretrained on 1.75B or 3.5B tokens), clean retrieval accuracy falls to <strong>3.00%</strong> at chunk-boundary phase <code>Ph7</code> on <code>holdout_pws_prefix</code> despite <strong>95.0%&ndash;100.0%</strong> target-slot linear probe readability (97.1%&ndash;100.0% pre-norm; per Belinkov 2022, readability at a known slot does not establish general unknown-address binding).
-            An automated general weight-editing solver (<code>C13</code>) passes <strong>10/10</strong> confirmatory gates on two dev-seen checkpoints (3.5B tokens, seed&nbsp;42 and 1.75B tokens, seed&nbsp;43) yet fails <strong>5/10</strong> (0/5 retrieval gates, Prefix &minus;3.75&nbsp;pp, ProtMin &minus;7.47&nbsp;pp) on strictly unseen <strong>1.75B tokens, seed&nbsp;42</strong>, revealing checkpoint-specific routing circuits.
-          </p>
-          <p>
-            Diagnosing 1.75B tokens, seed&nbsp;42, we construct a closed-form 9-tensor static weight edit&mdash;RoPE-band key rescaling, rank-2 <code>L17</code> common-mode attenuation (<span class="math-var">I</span>&nbsp;&minus;&nbsp;0.60&nbsp;<span class="math-var">U</span><sub>2</sub><span class="math-var">U</span><sub>2</sub><sup>&top;</sup>), and ridge-filtered <span class="math-var">W</span><sub>O</sub> balancing&mdash;instantiated from unlabeled FineWeb-Edu uncentered second moments (<code>fwCalOnly</code>, primary paper-writing display variant; presented side-by-side with originally frozen <code>withProt</code>, which formally passed 26/26 Phase&nbsp;4 <code>holdout_v3</code> criteria).
-            &ldquo;Zero-gradient&rdquo; refers strictly to executing the locked static edit without backpropagation (<strong>24.01&nbsp;s</strong> GPU rebuild), whereas prior diagnosis and prescription discovery used labeled FIT/DEV retrieval feedback (<strong>1.51&nbsp;h</strong> GPU, 88 DEV configs).
+            Chunked KV compression cuts Transformer memory yet causes periodic retrieval weak spots at stride <span class="math-var">W</span>.
+            On 552.47M-parameter ResCSA C0 (<span class="math-var">W</span>&nbsp;=&nbsp;8), clean accuracy falls to 3.00% at boundary phase 7 despite 95.0%&ndash;100.0% linear probe readability (97.1%&ndash;100.0% pre-norm) and read-path bottlenecks with interfering heads.
+            A fixed edit (<code>C13</code>) passes 10/10 gates on two dev-seen checkpoints but fails 5/10 (0/5 retrieval) on unseen 1.75B tokens, seed 42, revealing checkpoint-specific circuits.
+            Diagnosing 1.75B tokens, seed 42, we build a closed-form 9-tensor edit&mdash;RoPE-band key rescaling, rank-2 <code>L17</code> attenuation (<span class="math-var">I</span>&nbsp;&minus;&nbsp;0.60<span class="math-var">U</span><sub>2</sub><span class="math-var">U</span><sub>2</sub><sup>&top;</sup>), and ridge-filtered <span class="math-var">W</span><sub>O</sub> balancing&mdash;using FineWeb-Edu covariances (<code>fwCalOnly</code>, primary; <code>withProt</code> side-by-side).
+            &ldquo;Zero-gradient&rdquo; refers strictly to executing the locked static edit without backpropagation; prior diagnosis/discovery used labeled FIT/DEV feedback (1.51&nbsp;h; 24.01&nbsp;s rebuild).
+            On post-freeze <code>holdout_v3</code>, <code>fwCalOnly</code> lifts worst-phase accuracy on all five suites by +6.07&ndash;+20.00&nbsp;pp, narrowing range on 3/5 and widening on 2/5; list-supervised LoRA yields a smaller best-to-worst phase gap than <code>fwCalOnly</code> on all five suites.
+            On <code>xtask_fw_natural_repeat</code> (94&ndash;389 tok), <code>fwCalOnly</code> gains +1.51&nbsp;pp (+4.20&nbsp;pp Ph7), narrowing 56.5% (70.0%) of the Clean&ndash;FullAttn gap, vs. +0.13&ndash;+0.19&nbsp;pp for list LoRA/SFT and &minus;0.26&nbsp;pp for post-hoc matched-corpus 9-tensor SFT (<code>fwCalOnly</code> leads +1.78&nbsp;pp [+1.36, +2.21]).
+            Counterfactual substitution confirms stronger intact-context dependence (DiD<sub>acc</sub>&nbsp;=&nbsp;+2.05&nbsp;pp), with 0/45 alerts and +0.74% FineWeb PPL.
           </p>
         </div>
 
